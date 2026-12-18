@@ -60,7 +60,8 @@ textarea{min-height:70px;resize:vertical}
 .chk input[type=checkbox]{width:22px;height:22px;margin:8px 0 0;flex:0 0 22px}
 .chk div{flex:1}
 .sig{border:1px dashed #9aa8ba;border-radius:8px;background:#fafbfd;width:100%;height:150px;touch-action:none;display:block}
-.leg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:11px;text-align:center}
+.leg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font-size:11px;text-align:center}
+@media(max-width:480px){.leg{font-size:9.5px;gap:3px}.leg div{padding:4px 1px;overflow-wrap:anywhere;hyphens:auto}}
 .leg div{border-radius:6px;padding:5px 2px;color:#fff;font-weight:600}
 details.grp{background:#fff;border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;overflow:hidden}
 details.grp summary{padding:12px 14px;cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -116,7 +117,7 @@ const SB_URL = 'https://irgvbpzfoziufusmohei.supabase.co';
 const SB_KEY = 'sb_publishable_dHftFvXFCBzEhPoTiI5PfA_cCjstH4I';
 const DOM = 'adco.app';       // login: usuario@adco.app (a pessoa digita só "usuario")
 const FN_OBRAS = 'gerenciar-obras';
-const VERSAO = '1.2.0';
+const VERSAO = '1.3.0';
 // -------------------------------------------------------------------------------------
 const LOCAL = !SB_URL || !SB_KEY;   // sem Supabase: modo local (dados só neste aparelho)
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
@@ -397,7 +398,7 @@ function rNova() {
     <div class="g2"><div><label>Tempo de função</label><input id="fTempo" value="${esc(F.tempo)}" placeholder="ex.: 2 anos e 3 meses"></div>
     <div><label>${esc(U)}</label><select id="fUni" ${minhaObra() ? 'disabled' : ''}><option value="">— escolha —</option>${unis.map(u => `<option ${u === F.unidade ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select></div></div>
     <div class="g2"><div><label>Data da análise e feedback</label><input id="fData" type="date" value="${esc(F.data)}"></div>
-    <div><label>Responsável pela análise</label><input id="fResp" list="dlIns" value="${esc(F.responsavel)}" placeholder="Nome legível"><datalist id="dlIns">${ins.map(n => `<option value="${esc(n)}">`).join('')}</datalist></div></div>
+    <div><label>Responsável pela análise (instrutor)</label><div id="fRespBox">${respHtml(ins)}</div></div></div>
   </div>
   <div class="card"><h3>Fatores de análise <span class="mut" style="font-weight:400">– nota de 1 a 10</span></h3>
     <div class="leg">${LEG.map(l => `<div style="background:${l.c}">${l.f}<br>${esc(l.t)}</div>`).join('')}</div>
@@ -419,10 +420,10 @@ function rNova() {
   <div class="row" style="justify-content:flex-end"><button class="btn red sm" id="fLimpar">Limpar formulário</button></div>
   <div class="bar"><div class="md" id="fMed"></div><button class="btn sec" id="fPdf">Salvar + PDF</button><button class="btn" id="fSalvar">Salvar</button></div>`;
   const bind = (id, k, ev = 'input') => { $(id).addEventListener(ev, e => { F[k] = e.target.value; salvaRasc(); }); };
-  bind('#fNome', 'nome'); bind('#fTempo', 'tempo'); bind('#fData', 'data'); bind('#fResp', 'responsavel'); bind('#fLaudo', 'laudo');
+  bind('#fNome', 'nome'); bind('#fTempo', 'tempo'); bind('#fData', 'data'); ligaResp(); bind('#fLaudo', 'laudo');
   bind('#fDest', 'destaques'); bind('#fMelh', 'melhorias'); bind('#fObs', 'obs'); bind('#fDev', 'devolucao');
   $('#fFun').onchange = e => { F.funcao = e.target.value; F.itens = []; salvaRasc(); rNova(); };
-  $('#fUni').onchange = e => { F.unidade = e.target.value; salvaRasc(); const ins2 = insDe(F.unidade); $('#dlIns').innerHTML = ins2.map(n => `<option value="${esc(n)}">`).join(''); };
+  $('#fUni').onchange = e => { F.unidade = e.target.value; salvaRasc(); $('#fRespBox').innerHTML = respHtml(insDe(F.unidade)); ligaResp(); };
   document.querySelectorAll('.nt').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +g.dataset.i, n = +b.dataset.n;
     F.itens[i].v = F.itens[i].v === n ? null : n; salvaRasc();
     g.querySelectorAll('button').forEach(x => { const on = +x.dataset.n === F.itens[i].v; x.classList.toggle('on', on); x.style.background = on ? corNota(+x.dataset.n) : ''; }); medBar(); });
@@ -435,6 +436,19 @@ function rNova() {
   $('#fLimpar').onclick = () => { if (confirm('Apagar tudo o que foi preenchido?')) { F = novoRasc(); LS.del('adco_rasc'); rNova(); } };
   $('#fSalvar').onclick = () => salvarForm(false); $('#fPdf').onclick = () => salvarForm(true);
   medBar();
+}
+// campo "Responsável pela análise": lista de instrutores da unidade + "Outro (digitar o nome)"
+function respHtml(ins) {
+  const outro = F.responsavel && !ins.includes(F.responsavel);
+  const U = (S.cfg.campoUnidade || 'Unidade').toLowerCase();
+  return `<select id="fResp"><option value="">— escolha o instrutor —</option>${ins.map(n => `<option ${n === F.responsavel ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="__outro" ${outro ? 'selected' : ''}>Outro (digitar o nome)</option></select>
+    <input id="fRespO" class="${outro ? '' : 'hide'}" style="margin-top:6px" placeholder="Nome legível do responsável" value="${outro ? esc(F.responsavel) : ''}">
+    ${ins.length ? '' : `<div class="mut" style="margin-top:4px">Nenhum instrutor cadastrado ${F.unidade ? 'para ' + esc(F.unidade) : ''}. ${isGestor() ? 'Cadastre em Editar formulário &gt; Instrutores por ' + esc(U) + '.' : 'Peça ao administrador para cadastrar.'}</div>`}`;
+}
+function ligaResp() {
+  const sel = $('#fResp'), inp = $('#fRespO'); if (!sel) return;
+  sel.onchange = () => { if (sel.value === '__outro') { inp.classList.remove('hide'); F.responsavel = inp.value.trim(); inp.focus(); } else { inp.classList.add('hide'); F.responsavel = sel.value; } salvaRasc(); };
+  inp.oninput = () => { F.responsavel = inp.value; salvaRasc(); };
 }
 function medBar() { const m = media(F.itens), c = classif(m), n = F.itens.filter(i => i.v != null).length;
   $('#fMed').innerHTML = `<small class="mut">Média do avaliador (${n}/${F.itens.length} itens)</small><br><b style="color:${c ? c.c : '#999'}">${fmt(m)}</b> ${c ? `<span class="pill" style="background:${c.c}">${esc(c.t)}</span>` : ''}`; }
@@ -454,6 +468,7 @@ async function salvarForm(pdf) {
   const f = fnById(F.funcao); const U = S.cfg.campoUnidade || 'Unidade';
   if (!F.nome.trim()) { toast('Preencha o nome do colaborador.'); $('#fNome').focus(); return; }
   if (!F.unidade) { toast('Escolha a ' + U.toLowerCase() + '.'); return; }
+  if (!(F.responsavel || '').trim()) { toast('Escolha o responsável pela análise (instrutor).'); $('#fResp') && $('#fResp').focus(); return; }
   const n = F.itens.filter(i => i.v != null).length;
   if (!n) { toast('Dê nota em pelo menos um item.'); return; }
   if (n < F.itens.length && !confirm((F.itens.length - n) + ' item(ns) sem nota não entram na média (o formulário divide pelo número de itens avaliados). Salvar assim?')) return;
