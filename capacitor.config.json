@@ -1,0 +1,6 @@
+{
+  "appId": "com.fagundes.adco",
+  "appName": "ADCO Fagundes",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
