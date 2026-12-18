@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c3e6e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ADCO">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>ADCO – Fagundes</title>
+<style>
+:root{--az:#1c3e6e;--az2:#25528f;--cl:#eef3f9;--bd:#d5dde8;--tx:#1d2733;--mu:#667487;--ok:#1f8a4c;--er:#c0392b;
+--c1:#1f8a4c;--c2:#7cb342;--c3:#f2b705;--c4:#e67e22;--c5:#c0392b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden;background:#f4f6f9;color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--az);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 0;position:sticky;top:0;z-index:20}
+.hd{display:flex;align-items:center;gap:10px}
+.hd img{height:22px;flex:0 0 auto}
+.hd .tt{flex:1;min-width:0}
+.hd .tt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd .tt small{opacity:.8;font-size:12px}
+.hd button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:7px 10px;font-size:13px}
+nav{display:flex;gap:2px;margin-top:8px;overflow-x:auto}
+nav button{flex:1;background:none;border:0;color:#c9d7ea;padding:10px 8px;font-size:14px;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:#fff;border-bottom-color:#fff;font-weight:600}
+main{max-width:980px;margin:0 auto;padding:14px 12px calc(env(safe-area-inset-bottom) + 90px)}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:16px;color:var(--az)}
+label{display:block;font-size:13px;color:var(--mu);margin:8px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;font:inherit;background:#fff;color:var(--tx)}
+input:disabled,select:disabled{background:#eef1f5;color:#556}
+textarea{min-height:70px;resize:vertical}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px}
+@media(max-width:640px){.g2,.g4{grid-template-columns:minmax(0,1fr)}.g4>*{grid-column:auto!important}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:9px;padding:11px 16px;font:600 15px/1 inherit;background:var(--az);color:#fff;cursor:pointer}
+.btn.sec{background:#e5ebf3;color:var(--az)}
+.btn.red{background:#fbe9e7;color:var(--er)}
+.btn.sm{padding:7px 11px;font-size:13px}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.q{border-top:1px solid #edf0f4;padding:12px 0}
+.q:first-of-type{border-top:0}
+.qt{display:flex;gap:8px;font-weight:500}
+.qt span.n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--cl);color:var(--az);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.nt{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:8px 0 4px 34px}
+.nt button{border:1px solid var(--bd);background:#fff;border-radius:7px;padding:9px 0;font:600 14px inherit;color:var(--tx)}
+.nt button.on{color:#fff;border-color:transparent}
+.qo{margin-left:34px}
+.lk{background:none;border:0;color:var(--az2);font-size:13px;padding:4px 0;text-decoration:underline}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:10px;align-items:center;z-index:15}
+.bar .md{flex:1;min-width:0}
+.bar .md b{font-size:20px}
+.pill{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;color:#fff}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.chk input[type=checkbox]{width:22px;height:22px;margin:8px 0 0;flex:0 0 22px}
+.chk div{flex:1}
+.sig{border:1px dashed #9aa8ba;border-radius:8px;background:#fafbfd;width:100%;height:150px;touch-action:none;display:block}
+.leg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:11px;text-align:center}
+.leg div{border-radius:6px;padding:5px 2px;color:#fff;font-weight:600}
+details.grp{background:#fff;border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;overflow:hidden}
+details.grp summary{padding:12px 14px;cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.grp summary::-webkit-details-marker{display:none}
+details.grp summary b{font-size:15px;color:var(--az);flex:1;min-width:140px}
+.hr{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid #edf0f4;cursor:pointer}
+.hr:hover{background:#f7f9fc}
+.hr .i{flex:1;min-width:0}
+.hr .i b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr .i small{color:var(--mu)}
+.mn{font-weight:700;font-size:16px;min-width:46px;text-align:right}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:640px){.kp{grid-template-columns:1fr 1fr}}
+.kp div{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:12px}
+.kp small{color:var(--mu);font-size:12px}
+.kp b{display:block;font-size:22px;color:var(--az)}
+canvas.ch{width:100%;height:260px;display:block}
+.modal{position:fixed;inset:0;background:rgba(10,20,35,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal .box{background:#fff;width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px)}
+@media(min-width:700px){.modal{align-items:center}.modal .box{border-radius:16px}}
+.vt{width:100%;border-collapse:collapse;font-size:13px}
+.vt td,.vt th{border:1px solid var(--bd);padding:6px;vertical-align:top;text-align:left}
+.vt th{background:var(--cl)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);background:#22303f;color:#fff;padding:10px 16px;border-radius:10px;z-index:80;max-width:92vw;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.dlbar{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);background:#1e63c4;color:#fff;border-radius:10px;padding:10px 14px;z-index:90;display:flex;gap:10px;align-items:center}
+.dlbar a{color:#fff;font-weight:700}
+.dlbar button{margin-left:auto;background:none;border:0;color:#fff;font-size:20px}
+.li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #f0f2f5}
+.li span{flex:1}
+.mut{color:var(--mu);font-size:13px}
+.login{max-width:380px;margin:12vh auto 0;padding:0 16px}
+.login .card{padding:22px}
+.login img{display:block;margin:0 auto 14px;height:40px}
+.badge{font-size:11px;background:#fff3cd;color:#8a6d00;border-radius:6px;padding:2px 6px}
+.hide{display:none!important}
+.qe{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px}
+.qe textarea{min-height:64px}
+.qe .bt{display:flex;flex-direction:column;gap:3px}
+.qe .bt button{padding:3px 8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="lib/pdf-lib.min.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script>
+/* ============================================================
+   ADCO – Análise de Desempenho de Condutores e Operadores (Fagundes)
+   Um único index.html para APK (Capacitor) e web/iPhone (GitHub Pages).
+   ============================================================ */
+// ---------- CONFIGURAÇÃO DO SUPABASE (preencher depois de criar o projeto) ----------
+const SB_URL = 'https://irgvbpzfoziufusmohei.supabase.co';
+const SB_KEY = 'sb_publishable_dHftFvXFCBzEhPoTiI5PfA_cCjstH4I';
+const DOM = 'adco.app';       // login: usuario@adco.app (a pessoa digita só "usuario")
+const FN_OBRAS = 'gerenciar-obras';
+const VERSAO = '1.0.0';
+// -------------------------------------------------------------------------------------
+const LOCAL = !SB_URL || !SB_KEY;   // sem Supabase: modo local (dados só neste aparelho)
+const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const NMAX = 10;
+
+const COMUNS = {
+  1: 'Qualidade, Organização e Higiene (QOH) - Equipamento e Pessoal',
+  2: 'Conhecimento teórico do equipamento',
+  3: 'Acompanhamento das manutenções preventivas e corretivas do equipamento',
+  4: 'Preenchimento do Check List, APR, Ficha de Controle Diário, Quase Acidente e Outros',
+  5: 'Atenção à Segurança e produção com Qualidade',
+  8: "Uso de EPI's e uniformes (Uso correto e cuidado com os EPI's)",
+  12: 'Comprometimento (Habilidade para executar as tarefas como elas devem ser feitas)'
+};
+function mk(esp) { const r = []; for (let i = 1; i <= 12; i++) r.push(COMUNS[i] || esp[i]); return r; }
+const FUNCOES_PADRAO = [
+  { id: 'escavadeira', nome: 'Op. Escavadeira', cod: 'R-05/002-02', rev: '01', perguntas: mk({
+    6: 'Atenção quanto ao carregamento correto dos caminhões', 7: 'Uso correto da máquina durante operação',
+    9: 'Habilidade em manobras de carga-descarga e nivelamento de terreno',
+    10: 'Atenção às condições das praças de carregamento e leiras de segurança',
+    11: 'Realização de marcha ré: gira a máquina para acompanhar o deslocamento' }) },
+  { id: 'motoniveladora', nome: 'Op. Motoniveladora', cod: 'R-05/002-03', rev: '01', perguntas: mk({
+    6: 'Atenção quanto à preparação de praças e vias de deslocamento', 7: 'Uso correto das marchas durante operação',
+    9: 'Habilidade em manobras de nivelamento de terreno e execução de taludes',
+    10: 'Atenção às condições das praças de carregamento e leiras de segurança',
+    11: 'Realização de marcha ré: olha para trás ou faz uso dos retrovisores' }) },
+  { id: 'retro', nome: 'Op. Retroescavadeira', cod: 'R-05/002-04', rev: '01', perguntas: mk({
+    6: 'Atenção quanto a manobras na praça da britagem', 7: 'Limpeza correta dos batentes nos silos da britagem',
+    9: 'Habilidade em manobras de limpeza dos batentes da britagem',
+    10: 'Atenção quanto à limpeza do extrator de sucata',
+    11: 'Realização de marcha ré: olha para trás ou usa os retrovisores' }) },
+  { id: 'trator', nome: 'Op. Trator de Esteiras', cod: 'R-05/002-05', rev: '01', perguntas: mk({
+    6: 'Atenção quanto à altura das leiras de segurança no bota-fora e praças de carregamento',
+    7: 'Uso correto das marchas durante operação',
+    9: 'Habilidade em manobras no bota-fora, nivelamento de praças e inclinação de bermas',
+    10: 'Atenção às condições das praças de carregamento e descarregamento',
+    11: 'Realização de marcha ré: olha para trás ou utiliza os retrovisores' }) },
+  { id: 'carregadeira', nome: 'Op. Pá Carregadeira', cod: 'R-05/002-06', rev: '01', perguntas: mk({
+    6: 'Atenção quanto ao carregamento correto dos caminhões', 7: 'Uso correto da máquina durante operação',
+    9: 'Habilidade em manobras no pátio de ultrafinos e no pátio da oficina',
+    10: 'Atenção às condições das praças de carregamento e leiras de segurança',
+    11: 'Realização de marcha ré: olha para trás ou utiliza os retrovisores' }) },
+  { id: 'basculante', nome: 'Motorista Caminhão Basculante - Sul', cod: 'R-05/002-07', rev: '01', perguntas: mk({
+    6: 'Colocação de marchas corretas em locais críticos', 7: 'Uso correto de freios de serviço e auxiliares',
+    9: 'Habilidade em manobras de carga-descarga e nivelamento de terreno',
+    10: 'Atenção às condições das praças de carregamento e descarregamento, e pistas de rolamento',
+    11: 'Realização de marcha a ré utilizando sempre os dois retrovisores' }) }
+];
+const CFG_PADRAO = () => ({ campoUnidade: 'Unidade', unidades: ['078'], instrutores: [], insObra: {}, insAdm: '',
+  funcoes: JSON.parse(JSON.stringify(FUNCOES_PADRAO)) });
+
+// Legenda do formulário (critérios de análise)
+const LEG = [
+  { min: 8, t: 'Expertise na competência', c: '#1f8a4c', f: '8 a 10' },
+  { min: 6, t: 'Demonstra a competência', c: '#7cb342', f: '6 a 8' },
+  { min: 4, t: 'Competência em desenvolvimento', c: '#e0a800', f: '4 a 6' },
+  { min: 2, t: 'Apresenta dificuldades', c: '#e67e22', f: '2 a 4' },
+  { min: -1, t: 'Não apresenta a competência', c: '#c0392b', f: '0 a 2' }
+];
+const PLANO = [['treinamento', 'Treinamento ou Curso'], ['desligamento', 'Desligamento'], ['acao', 'Ação Imediata'], ['outro', 'Outro']];
+
+// ---------- utilidades ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n, d = 2) => n == null || isNaN(n) ? '–' : Number(n).toFixed(d).replace('.', ',');
+const hoje = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const dBR = s => s ? String(s).slice(0, 10).split('-').reverse().join('/') : '';
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c == 'x' ? r : (r & 3 | 8)).toString(16); }));
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast('Sem espaço no aparelho para guardar: ' + e.message); } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+let toastT;
+function toast(m, ms = 3500) { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); }
+  t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', ms); }
+const errMsg = e => (e && (e.message || e.error_description || e.msg || e.erro)) || String(e);
+
+// ---------- notas e médias ----------
+function classif(m) { if (m == null || isNaN(m)) return null; return LEG.find(l => m >= l.min); }
+function media(itens) { const v = (itens || []).map(i => i && i.v).filter(v => typeof v === 'number' && !isNaN(v)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
+function corNota(v) { const c = classif(v); return c ? c.c : '#999'; }
+
+// ---------- estado ----------
+let S = { ses: LS.get('adco_ses', null), perfil: LS.get('adco_perfil', null), cfg: Object.assign(CFG_PADRAO(), LS.get('adco_cfg', {})),
+  lista: LS.get('adco_cache', []), tab: 'nova', fila: LS.get('adco_q', []) };
+if (LOCAL) { S.perfil = { nome: 'Administrador (modo local)', papel: 'gestor', obra: null }; S.lista = LS.get('adco_local', []); }
+const isGestor = () => S.perfil && S.perfil.papel === 'gestor';
+const minhaObra = () => S.perfil && S.perfil.papel === 'obra' ? S.perfil.obra : null;
+const fnById = id => S.cfg.funcoes.find(f => f.id === id);
+
+// ---------- Supabase (REST via fetch, sem biblioteca) ----------
+async function sbAuth(body, grant) {
+  const r = await fetch(SB_URL + '/auth/v1/token?grant_type=' + grant, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.msg || j.message || ('Erro ' + r.status));
+  const ses = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user && j.user.id, email: j.user && j.user.email };
+  S.ses = ses; LS.set('adco_ses', ses); return ses;
+}
+async function token() {
+  if (!S.ses) throw new Error('Faça login novamente');
+  if (Date.now() > S.ses.exp - 60000 && navigator.onLine) {
+    try { await sbAuth({ refresh_token: S.ses.rt }, 'refresh_token'); }
+    catch (e) { if (/invalid|expired|not found|revoked/i.test(e.message)) { sair(true); throw new Error('Sessão expirada. Entre novamente.'); } }
+  }
+  return S.ses.at;
+}
+async function api(path, opt = {}) {
+  const t = await token();
+  const r = await fetch(SB_URL + '/rest/v1/' + path, Object.assign({}, opt, { headers: Object.assign({ apikey: SB_KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, opt.headers || {}) }));
+  const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
+  if (!r.ok) { const e = new Error((j && (j.message || j.hint)) || txt || ('Erro ' + r.status)); e.status = r.status; throw e; }
+  return j;
+}
+async function fnObras(body) {
+  const t = await token();
+  const r = await fetch(SB_URL + '/functions/v1/' + FN_OBRAS, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.erro) throw new Error(j.erro || ('Erro ' + r.status));
+  return j;
+}
+
+// ---------- dados ----------
+function rowDe(a) { return { id: a.id, unidade: a.unidade || null, funcao: a.funcao, nome: a.nome, data: a.data || null, media: media(a.itens), dados: a }; }
+function deRow(r) { const a = Object.assign({}, r.dados || {}); a.id = r.id; a.criado_em = a.criado_em || r.criado_em; a.criado_por = r.criado_por; a.unidade = r.unidade; return a; }
+async function carregar() {
+  if (LOCAL) { S.lista = LS.get('adco_local', []); return; }
+  if (!navigator.onLine) return;
+  try {
+    const rows = await api('avaliacoes?select=id,criado_em,criado_por,unidade,funcao,nome,data,dados&order=criado_em.desc&limit=5000');
+    const pend = S.fila.filter(o => o.op === 'ins').map(o => o.a);
+    const del = new Set(S.fila.filter(o => o.op === 'del').map(o => o.id));
+    S.lista = pend.concat(rows.map(deRow).filter(a => !del.has(a.id) && !pend.some(p => p.id === a.id)));
+    LS.set('adco_cache', S.lista);
+  } catch (e) { toast('Não foi possível atualizar: ' + errMsg(e)); }
+}
+async function carregarCfg() {
+  if (LOCAL || !navigator.onLine) return;
+  try { const rows = await api('config?select=chave,valor');
+    const c = CFG_PADRAO(); rows.forEach(r => { c[r.chave] = r.valor; });
+    if (!Array.isArray(c.funcoes) || !c.funcoes.length) c.funcoes = JSON.parse(JSON.stringify(FUNCOES_PADRAO));
+    S.cfg = c; LS.set('adco_cfg', c);
+  } catch (e) { /* mantém cache */ }
+}
+async function saveCfg() {
+  const c = S.cfg; Object.keys(c.insObra || {}).forEach(k => { if (!c.insObra[k] || !c.insObra[k].length) delete c.insObra[k]; });
+  LS.set('adco_cfg', c);
+  if (LOCAL) return;
+  const rows = Object.keys(c).map(k => ({ chave: k, valor: c[k] }));
+  await api('config?on_conflict=chave', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(rows) });
+}
+async function salvarAval(a) {
+  if (LOCAL) { const l = LS.get('adco_local', []); const i = l.findIndex(x => x.id === a.id); if (i >= 0) l[i] = a; else l.unshift(a); LS.set('adco_local', l); S.lista = l; return 'ok'; }
+  S.lista = [a].concat(S.lista.filter(x => x.id !== a.id)); LS.set('adco_cache', S.lista);
+  S.fila.push({ op: 'ins', a }); LS.set('adco_q', S.fila);
+  const r = await enviarFila(); return r && !S.fila.some(o => o.a && o.a.id === a.id) ? 'ok' : 'fila';
+}
+async function excluirAval(a) {
+  if (LOCAL) { const l = LS.get('adco_local', []).filter(x => x.id !== a.id); LS.set('adco_local', l); S.lista = l; return; }
+  S.lista = S.lista.filter(x => x.id !== a.id); LS.set('adco_cache', S.lista);
+  const iq = S.fila.findIndex(o => o.op === 'ins' && o.a.id === a.id);
+  if (iq >= 0) { S.fila.splice(iq, 1); } else { S.fila.push({ op: 'del', id: a.id }); }
+  LS.set('adco_q', S.fila); await enviarFila();
+}
+let enviando = false;
+async function enviarFila() {
+  if (LOCAL || enviando || !S.fila.length || !navigator.onLine || !S.ses) return false;
+  enviando = true; let ok = true;
+  try {
+    while (S.fila.length) {
+      const o = S.fila[0];
+      try {
+        if (o.op === 'ins') await api('avaliacoes?on_conflict=id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(rowDe(o.a)) });
+        else await api('avaliacoes?id=eq.' + encodeURIComponent(o.id), { method: 'DELETE' });
+        S.fila.shift(); LS.set('adco_q', S.fila);
+      } catch (e) {
+        if (e.status && e.status >= 400 && e.status < 500 && e.status !== 401) { // recusada pelo banco: tira da fila e avisa
+          S.fila.shift(); LS.set('adco_q', S.fila); toast('Uma avaliação foi recusada pelo servidor: ' + errMsg(e), 9000);
+          if (o.op === 'ins') { S.lista = S.lista.filter(x => x.id !== o.a.id); LS.set('adco_cache', S.lista); }
+        } else { ok = false; break; }
+      }
+    }
+  } finally { enviando = false; pend(); }
+  return ok;
+}
+function pend() { const el = $('#pend'); if (el) { const n = S.fila.length; el.textContent = n ? (n + ' pendente' + (n > 1 ? 's' : '')) : ''; el.classList.toggle('hide', !n); } }
+window.addEventListener('online', () => enviarFila().then(() => carregar()).then(render));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) enviarFila(); });
+setInterval(() => enviarFila(), 60000);
+
+// ---------- login ----------
+function telaLogin(msg) {
+  $('#app').innerHTML = `<div class="login"><div class="card"><img src="logo.png" alt="Fagundes">
+  <h3 style="text-align:center;margin:0 0 4px">ADCO</h3><p class="mut" style="text-align:center;margin:0 0 10px">Análise de Desempenho de Condutores e Operadores</p>
+  <label>Usuário</label><input id="lu" autocapitalize="none" autocomplete="username" placeholder="ex.: joao">
+  <label>Senha</label><input id="lp" type="password" autocomplete="current-password">
+  <p id="lm" style="color:var(--er);min-height:20px;font-size:13px">${esc(msg || '')}</p>
+  <button class="btn" style="width:100%" id="lb">Entrar</button></div><p class="mut" style="text-align:center">v${VERSAO}</p></div>`;
+  const go = async () => {
+    let u = $('#lu').value.trim().toLowerCase(); const p = $('#lp').value;
+    if (!u || !p) { $('#lm').textContent = 'Digite usuário e senha.'; return; }
+    if (!u.includes('@')) u = u + '@' + DOM;
+    $('#lb').disabled = true; $('#lm').textContent = '';
+    try { await sbAuth({ email: u, password: p }, 'password'); await iniciar(); }
+    catch (e) { $('#lm').textContent = /invalid/i.test(e.message) ? 'Usuário ou senha incorretos.' : (/banned/i.test(e.message) ? 'Este login está bloqueado.' : errMsg(e)); $('#lb').disabled = false; }
+  };
+  $('#lb').onclick = go; $('#lp').onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+async function carregarPerfil() {
+  if (LOCAL || !navigator.onLine) return;
+  try { const r = await api('perfis?select=nome,papel,obra&id=eq.' + S.ses.uid);
+    S.perfil = r && r[0] ? r[0] : { nome: S.ses.email, papel: 'instrutor', obra: null }; LS.set('adco_perfil', S.perfil);
+  } catch (e) { if (!S.perfil) S.perfil = { nome: S.ses.email, papel: 'instrutor', obra: null }; }
+}
+function sair(silencioso) {
+  if (!silencioso && S.fila.length && !confirm('Há ' + S.fila.length + ' avaliação(ões) ainda não enviada(s). Se sair agora elas serão perdidas. Sair mesmo assim?')) return;
+  ['adco_ses', 'adco_perfil', 'adco_cache', 'adco_q', 'adco_rasc'].forEach(LS.del);
+  S.ses = null; S.perfil = null; S.lista = []; S.fila = []; telaLogin();
+}
+
+// ---------- estrutura ----------
+function shell() {
+  const p = S.perfil || {};
+  const sub = LOCAL ? '<span class="badge">modo local – dados só neste aparelho</span>' : esc(p.nome || '') + (p.papel === 'gestor' ? ' · administrador' : p.papel === 'obra' ? ' · ' + esc(S.cfg.campoUnidade) + ' ' + esc(p.obra || '') : '');
+  $('#app').innerHTML = `<header><div class="hd"><img src="logo-branco.png" alt="Fagundes"><div class="tt"><b>ADCO – Análise de Desempenho</b><small>${sub} <span id="pend" class="badge hide"></span></small></div>
+  ${LOCAL ? '' : '<button id="bsair">Sair</button>'}</div>
+  <nav><button data-t="nova">Nova avaliação</button><button data-t="hist">Histórico</button><button data-t="graf">Gráficos</button>${isGestor() ? '<button data-t="edit">Editar formulário</button>' : ''}</nav></header><main id="main"></main>`;
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; render(); });
+  if ($('#bsair')) $('#bsair').onclick = () => sair();
+  pend();
+}
+function render() {
+  if (S.tab === 'edit' && !isGestor()) S.tab = 'nova';
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
+  ({ nova: rNova, hist: rHist, graf: rGraf, edit: rEdit })[S.tab]();
+  window.scrollTo(0, 0);
+}
+
+// ---------- instrutores ----------
+function nomeAdm() {
+  if (!isGestor()) return '';
+  if (S.cfg.insAdm) return S.cfg.insAdm;
+  const u = (S.ses && S.ses.email || '').split('@')[0].toLowerCase();
+  return u ? (S.cfg.instrutores.find(n => n.toLowerCase().includes(u)) || '') : '';
+}
+function insDe(obra) {
+  let l = (obra && S.cfg.insObra && S.cfg.insObra[obra] && S.cfg.insObra[obra].length) ? S.cfg.insObra[obra].slice() : S.cfg.instrutores.slice();
+  const a = nomeAdm(); if (a) l = [a].concat(l.filter(n => n !== a));
+  return l;
+}
+
+// ---------- NOVA AVALIAÇÃO ----------
+let F = null; // rascunho atual
+function novoRasc() {
+  const f = S.cfg.funcoes[0];
+  return { id: uid(), funcao: f ? f.id : '', nome: '', tempo: '', unidade: minhaObra() || '', data: hoje(), responsavel: nomeAdm() || '', itens: [],
+    plano: {}, laudo: '', destaques: '', melhorias: '', obs: '', devolucao: '', sigR: '', sigC: '' };
+}
+function syncItens() {
+  const f = fnById(F.funcao); if (!f) return;
+  const old = F.itens || [];
+  F.itens = f.perguntas.map((q, i) => { const o = old[i] || {}; return { q, v: (o.q === q || old.length === f.perguntas.length) ? (o.v ?? null) : null, o: o.o || '' }; });
+}
+function salvaRasc() { LS.set('adco_rasc', F); }
+function rNova() {
+  if (!F) { F = LS.get('adco_rasc', null) || novoRasc(); }
+  if (!fnById(F.funcao) && S.cfg.funcoes[0]) F.funcao = S.cfg.funcoes[0].id;
+  if (minhaObra()) F.unidade = minhaObra();
+  syncItens();
+  const f = fnById(F.funcao) || { perguntas: [], cod: '', rev: '' };
+  const U = S.cfg.campoUnidade || 'Unidade';
+  const unis = S.cfg.unidades.slice(); if (F.unidade && !unis.includes(F.unidade)) unis.push(F.unidade);
+  const ins = insDe(F.unidade);
+  $('#main').innerHTML = `
+  <div class="card"><h3>Dados do colaborador</h3>
+    <label>Função</label><select id="fFun">${S.cfg.funcoes.map(x => `<option value="${esc(x.id)}" ${x.id === F.funcao ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select>
+    <div class="mut" style="margin-top:4px">Formulário ${esc(f.cod)} · Revisão ${esc(f.rev)}</div>
+    <label>Nome</label><input id="fNome" value="${esc(F.nome)}" placeholder="Nome do colaborador">
+    <div class="g2"><div><label>Tempo de função</label><input id="fTempo" value="${esc(F.tempo)}" placeholder="ex.: 2 anos e 3 meses"></div>
+    <div><label>${esc(U)}</label><select id="fUni" ${minhaObra() ? 'disabled' : ''}><option value="">— escolha —</option>${unis.map(u => `<option ${u === F.unidade ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select></div></div>
+    <div class="g2"><div><label>Data da análise e feedback</label><input id="fData" type="date" value="${esc(F.data)}"></div>
+    <div><label>Responsável pela análise</label><input id="fResp" list="dlIns" value="${esc(F.responsavel)}" placeholder="Nome legível"><datalist id="dlIns">${ins.map(n => `<option value="${esc(n)}">`).join('')}</datalist></div></div>
+  </div>
+  <div class="card"><h3>Fatores de análise <span class="mut" style="font-weight:400">– nota de 1 a 10</span></h3>
+    <div class="leg">${LEG.map(l => `<div style="background:${l.c}">${l.f}<br>${esc(l.t)}</div>`).join('')}</div>
+    <div id="qs">${F.itens.map((it, i) => `<div class="q"><div class="qt"><span class="n">${i + 1}</span><span>${esc(it.q)}</span></div>
+      <div class="nt" data-i="${i}">${Array.from({ length: NMAX }, (_, k) => k + 1).map(n => `<button data-n="${n}" class="${it.v === n ? 'on' : ''}" style="${it.v === n ? 'background:' + corNota(n) : ''}">${n}</button>`).join('')}</div>
+      <div class="qo"><button class="lk" data-o="${i}">${it.o ? 'Orientação dada ✎' : '+ Orientação dada ao colaborador'}</button>
+      <textarea class="${it.o ? '' : 'hide'}" data-ot="${i}" placeholder="O colaborador recebeu orientações sobre…">${esc(it.o)}</textarea></div></div>`).join('')}</div>
+  </div>
+  <div class="card"><h3>Plano de ação – Evolução do colaborador</h3>
+    ${PLANO.map(([k, t]) => { const p = F.plano[k] || {}; return `<div class="chk"><input type="checkbox" data-pk="${k}" ${p.on ? 'checked' : ''}><div><b>${t}</b><input data-pt="${k}" value="${esc(p.tx || '')}" placeholder="Detalhe (opcional)" style="margin-top:4px"></div></div>`; }).join('')}
+  </div>
+  <div class="card"><h3>Laudo complementar – Análise e considerações</h3><textarea id="fLaudo">${esc(F.laudo)}</textarea></div>
+  <div class="card"><h3>Feedback – ADCO</h3><div class="g2"><div><label>Principais pontos de destaque</label><textarea id="fDest">${esc(F.destaques)}</textarea></div>
+    <div><label>Principais itens de melhoria</label><textarea id="fMelh">${esc(F.melhorias)}</textarea></div></div>
+    <div class="g2"><div><label>Observações</label><textarea id="fObs">${esc(F.obs)}</textarea></div><div><label>Devolução até (opcional)</label><input type="date" id="fDev" value="${esc(F.devolucao)}"></div></div></div>
+  <div class="card"><h3>Assinaturas</h3>
+    <label>Responsável pela análise</label><canvas class="sig" id="sigR"></canvas><button class="lk" data-cl="sigR">Limpar</button>
+    <label>Colaborador analisado</label><canvas class="sig" id="sigC"></canvas><button class="lk" data-cl="sigC">Limpar</button></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn red sm" id="fLimpar">Limpar formulário</button></div>
+  <div class="bar"><div class="md" id="fMed"></div><button class="btn sec" id="fPdf">Salvar + PDF</button><button class="btn" id="fSalvar">Salvar</button></div>`;
+  const bind = (id, k, ev = 'input') => { $(id).addEventListener(ev, e => { F[k] = e.target.value; salvaRasc(); }); };
+  bind('#fNome', 'nome'); bind('#fTempo', 'tempo'); bind('#fData', 'data'); bind('#fResp', 'responsavel'); bind('#fLaudo', 'laudo');
+  bind('#fDest', 'destaques'); bind('#fMelh', 'melhorias'); bind('#fObs', 'obs'); bind('#fDev', 'devolucao');
+  $('#fFun').onchange = e => { F.funcao = e.target.value; F.itens = []; salvaRasc(); rNova(); };
+  $('#fUni').onchange = e => { F.unidade = e.target.value; salvaRasc(); const ins2 = insDe(F.unidade); $('#dlIns').innerHTML = ins2.map(n => `<option value="${esc(n)}">`).join(''); };
+  document.querySelectorAll('.nt').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +g.dataset.i, n = +b.dataset.n;
+    F.itens[i].v = F.itens[i].v === n ? null : n; salvaRasc();
+    g.querySelectorAll('button').forEach(x => { const on = +x.dataset.n === F.itens[i].v; x.classList.toggle('on', on); x.style.background = on ? corNota(+x.dataset.n) : ''; }); medBar(); });
+  document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const t = document.querySelector(`[data-ot="${b.dataset.o}"]`); t.classList.toggle('hide'); if (!t.classList.contains('hide')) t.focus(); });
+  document.querySelectorAll('[data-ot]').forEach(t => t.oninput = () => { F.itens[+t.dataset.ot].o = t.value; salvaRasc(); });
+  document.querySelectorAll('[data-pk]').forEach(c => c.onchange = () => { const k = c.dataset.pk; F.plano[k] = Object.assign(F.plano[k] || {}, { on: c.checked }); salvaRasc(); });
+  document.querySelectorAll('[data-pt]').forEach(c => c.oninput = () => { const k = c.dataset.pt; F.plano[k] = Object.assign(F.plano[k] || {}, { tx: c.value }); if (c.value) { F.plano[k].on = true; document.querySelector(`[data-pk="${k}"]`).checked = true; } salvaRasc(); });
+  sigPad('sigR', 'sigR'); sigPad('sigC', 'sigC');
+  document.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { F[b.dataset.cl] = ''; salvaRasc(); sigPad(b.dataset.cl, b.dataset.cl); });
+  $('#fLimpar').onclick = () => { if (confirm('Apagar tudo o que foi preenchido?')) { F = novoRasc(); LS.del('adco_rasc'); rNova(); } };
+  $('#fSalvar').onclick = () => salvarForm(false); $('#fPdf').onclick = () => salvarForm(true);
+  medBar();
+}
+function medBar() { const m = media(F.itens), c = classif(m), n = F.itens.filter(i => i.v != null).length;
+  $('#fMed').innerHTML = `<small class="mut">Média do avaliador (${n}/${F.itens.length} itens)</small><br><b style="color:${c ? c.c : '#999'}">${fmt(m)}</b> ${c ? `<span class="pill" style="background:${c.c}">${esc(c.t)}</span>` : ''}`; }
+function sigPad(id, key) {
+  const cv = document.getElementById(id); if (!cv) return;
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = Math.max(10, r.width * dpr); cv.height = Math.max(10, r.height * dpr);
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b2a55';
+  if (F[key]) { const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0, r.width, r.height); im.src = F[key]; }
+  let dn = false, last = null, sujo = false;
+  const pt = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  cv.onpointerdown = e => { dn = true; last = pt(e); cv.setPointerCapture(e.pointerId); e.preventDefault(); };
+  cv.onpointermove = e => { if (!dn) return; const p = pt(e); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p; sujo = true; e.preventDefault(); };
+  cv.onpointerup = cv.onpointercancel = () => { if (dn && sujo) { F[key] = cv.toDataURL('image/png'); salvaRasc(); } dn = false; };
+}
+async function salvarForm(pdf) {
+  const f = fnById(F.funcao); const U = S.cfg.campoUnidade || 'Unidade';
+  if (!F.nome.trim()) { toast('Preencha o nome do colaborador.'); $('#fNome').focus(); return; }
+  if (!F.unidade) { toast('Escolha a ' + U.toLowerCase() + '.'); return; }
+  const n = F.itens.filter(i => i.v != null).length;
+  if (!n) { toast('Dê nota em pelo menos um item.'); return; }
+  if (n < F.itens.length && !confirm((F.itens.length - n) + ' item(ns) sem nota não entram na média (o formulário divide pelo número de itens avaliados). Salvar assim?')) return;
+  const a = Object.assign({}, F, { funcaoNome: f.nome, cod: f.cod, rev: f.rev, criado_em: F.criado_em || new Date().toISOString(), media: media(F.itens), versao: VERSAO });
+  ['#fSalvar', '#fPdf'].forEach(s => $(s).disabled = true);
+  try {
+    const r = await salvarAval(a);
+    toast(r === 'fila' ? 'Salva no aparelho. Será enviada depois, quando houver internet.' : 'Avaliação salva.');
+    if (pdf) await baixarPdf(a);
+    F = novoRasc(); LS.del('adco_rasc'); rNova();
+  } catch (e) { toast('Erro ao salvar: ' + errMsg(e), 9000); ['#fSalvar', '#fPdf'].forEach(s => $(s) && ($(s).disabled = false)); }
+}
+
+// ---------- HISTÓRICO ----------
+let HF = { q: '', fun: '' };
+function visiveis() { const o = minhaObra(); return S.lista.filter(a => !o || a.unidade === o); }
+function filtrada() { const q = HF.q.trim().toLowerCase();
+  return visiveis().filter(a => (!HF.fun || a.funcao === HF.fun) && (!q || (a.nome || '').toLowerCase().includes(q) || (a.responsavel || '').toLowerCase().includes(q))); }
+function hGroups(l) { const g = {}; l.forEach(a => { const k = a.unidade || 'Sem ' + (S.cfg.campoUnidade || 'unidade').toLowerCase(); (g[k] = g[k] || []).push(a); });
+  return Object.keys(g).sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })).map(k => ({ k, l: g[k].sort((x, y) => (y.data || '').localeCompare(x.data || '') || (y.criado_em || '').localeCompare(x.criado_em || '')) })); }
+function hRow(a) { const m = media(a.itens), c = classif(m), p = S.fila.some(o => o.a && o.a.id === a.id);
+  return `<div class="hr" data-id="${esc(a.id)}"><div class="i"><b>${esc(a.nome || '(sem nome)')}</b><small>${esc(a.funcaoNome || a.funcao)} · ${dBR(a.data)}${a.responsavel ? ' · ' + esc(a.responsavel) : ''}${p ? ' · <span class="badge">pendente</span>' : ''}</small></div>
+  <span class="mn" style="color:${c ? c.c : '#999'}">${fmt(m, 1)}</span></div>`; }
+function rHist() {
+  const l = filtrada(), gs = hGroups(l);
+  $('#main').innerHTML = `<div class="card"><div class="g2"><div><label>Buscar por nome ou responsável</label><input id="hq" value="${esc(HF.q)}" placeholder="Digite um nome"></div>
+    <div><label>Função</label><select id="hf"><option value="">Todas</option>${S.cfg.funcoes.map(f => `<option value="${esc(f.id)}" ${HF.fun === f.id ? 'selected' : ''}>${esc(f.nome)}</option>`).join('')}</select></div></div>
+    <div class="row" style="margin-top:12px"><button class="btn sm" id="hx">Excel</button><button class="btn sec sm" id="hpg">PDF geral</button><button class="btn sec sm" id="hb">Backup (JSON)</button>
+    ${isGestor() ? '<button class="btn sec sm" id="hi">Importar backup</button><input type="file" id="hif" accept=".json,application/json" class="hide">' : ''}
+    ${LOCAL ? '' : '<button class="btn sec sm" id="hr">Atualizar</button>'}<span class="mut">${l.length} avaliação(ões)</span></div></div>
+  <div id="hg">${gs.length ? gs.map(g => { const ms = g.l.map(a => media(a.itens)).filter(m => m != null); const mg = ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : null;
+    const dist = LEG.map(L => g.l.filter(a => classif(media(a.itens)) === L).length);
+    return `<details class="grp" ${gs.length <= 3 ? 'open' : ''}><summary><b>${esc(g.k)}</b><span class="mut">${g.l.length} aval.</span><span class="pill" style="background:${classif(mg) ? classif(mg).c : '#999'}">média ${fmt(mg, 1)}</span>
+      <span>${dist.map((n, i) => n ? `<span class="pill" style="background:${LEG[i].c}" title="${esc(LEG[i].t)}">${n}</span>` : '').join(' ')}</span></summary>${g.l.map(hRow).join('')}</details>`; }).join('')
+    : '<div class="card mut">Nenhuma avaliação encontrada.</div>'}</div>`;
+  $('#hq').oninput = e => { HF.q = e.target.value; const p = e.target.selectionStart; rHist(); const i = $('#hq'); i.focus(); i.setSelectionRange(p, p); };
+  $('#hf').onchange = e => { HF.fun = e.target.value; rHist(); };
+  $('#hx').onclick = () => baixarExcel(filtrada());
+  $('#hpg').onclick = () => baixarPdfGeral(filtrada());
+  $('#hb').onclick = () => dl(new Blob([JSON.stringify({ app: 'ADCO', versao: VERSAO, gerado: new Date().toISOString(), cfg: S.cfg, avaliacoes: visiveis() }, null, 1)], { type: 'application/json' }), 'ADCO_backup_' + hoje() + '.json');
+  if ($('#hr')) $('#hr').onclick = async () => { await enviarFila(); await carregar(); rHist(); toast('Lista atualizada.'); };
+  if ($('#hi')) { $('#hi').onclick = () => $('#hif').click(); $('#hif').onchange = importar; }
+  document.querySelectorAll('.hr').forEach(r => r.onclick = () => { const a = S.lista.find(x => x.id === r.dataset.id); if (a) ver(a); });
+}
+async function importar(e) {
+  const f = e.target.files[0]; if (!f) return;
+  try { const j = JSON.parse(await f.text()); const l = j.avaliacoes || (Array.isArray(j) ? j : []);
+    if (!confirm('Importar ' + l.length + ' avaliação(ões)' + (j.cfg ? ' e a configuração do formulário' : '') + '? Avaliações com o mesmo código serão substituídas.')) return;
+    if (j.cfg) { S.cfg = Object.assign(CFG_PADRAO(), j.cfg); await saveCfg(); }
+    for (const a of l) { if (a && a.id) await salvarAval(a); }
+    toast('Importado.'); await carregar(); rHist();
+  } catch (er) { toast('Arquivo inválido: ' + errMsg(er), 8000); }
+}
+let vw = null;
+function podeExcluir(a) { return isGestor() || (minhaObra() && a.unidade === minhaObra()) || LOCAL || (S.ses && a.criado_por === S.ses.uid); }
+function ver(a) {
+  vw = a; const m = media(a.itens), c = classif(m), U = S.cfg.campoUnidade || 'Unidade';
+  const pl = PLANO.filter(([k]) => a.plano && a.plano[k] && a.plano[k].on).map(([k, t]) => t + (a.plano[k].tx ? ': ' + a.plano[k].tx : ''));
+  const d = document.createElement('div'); d.className = 'modal';
+  d.innerHTML = `<div class="box"><div class="row" style="justify-content:space-between"><h3 style="margin:0;color:var(--az)">${esc(a.nome)}</h3><button class="btn sec sm" data-x>Fechar</button></div>
+  <p class="mut" style="margin:4px 0 10px">${esc(a.funcaoNome || a.funcao)} · ${esc(a.cod || '')} · ${esc(U)} ${esc(a.unidade || '–')} · ${dBR(a.data)}<br>Tempo de função: ${esc(a.tempo || '–')} · Responsável: ${esc(a.responsavel || '–')}</p>
+  <p><b style="font-size:22px;color:${c ? c.c : '#999'}">${fmt(m)}</b> / 10 ${c ? `<span class="pill" style="background:${c.c}">${esc(c.t)}</span>` : ''}</p>
+  <table class="vt"><tr><th>#</th><th>Fator de análise</th><th>Nota</th><th>Orientações</th></tr>
+  ${(a.itens || []).map((it, i) => `<tr><td>${i + 1}</td><td>${esc(it.q)}</td><td style="font-weight:700;color:${it.v != null ? corNota(it.v) : '#999'}">${it.v != null ? it.v : '–'}</td><td>${esc(it.o || '')}</td></tr>`).join('')}</table>
+  ${pl.length ? `<p><b>Plano de ação:</b> ${esc(pl.join(' · '))}</p>` : ''}
+  ${a.laudo ? `<p><b>Laudo complementar:</b> ${esc(a.laudo)}</p>` : ''}${a.destaques ? `<p><b>Pontos de destaque:</b> ${esc(a.destaques)}</p>` : ''}
+  ${a.melhorias ? `<p><b>Itens de melhoria:</b> ${esc(a.melhorias)}</p>` : ''}${a.obs ? `<p><b>Observações:</b> ${esc(a.obs)}</p>` : ''}${a.devolucao ? `<p><b>Devolução até:</b> ${dBR(a.devolucao)}</p>` : ''}
+  <div class="row" style="margin-top:14px"><button class="btn" data-p>Baixar PDF</button>${podeExcluir(a) ? '<button class="btn red" data-d>Excluir</button>' : ''}</div></div>`;
+  document.body.appendChild(d);
+  const fecha = () => { d.remove(); vw = null; };
+  d.onclick = e => { if (e.target === d) fecha(); };
+  d.querySelector('[data-x]').onclick = fecha;
+  d.querySelector('[data-p]').onclick = () => baixarPdf(vw || a);
+  const bd = d.querySelector('[data-d]'); if (bd) bd.onclick = async () => { if (!confirm('Excluir a avaliação de ' + a.nome + '? Não dá para desfazer.')) return; await excluirAval(a); fecha(); toast('Avaliação excluída.'); rHist(); };
+}
+
+// ---------- GRÁFICOS (desenhados no próprio app, sem biblioteca) ----------
+let GF = { uni: '', fun: '', de: '', ate: '' };
+function rGraf() {
+  const U = S.cfg.campoUnidade || 'Unidade';
+  let l = visiveis().filter(a => (!GF.uni || a.unidade === GF.uni) && (!GF.fun || a.funcao === GF.fun) && (!GF.de || (a.data || '') >= GF.de) && (!GF.ate || (a.data || '') <= GF.ate));
+  const unis = [...new Set(visiveis().map(a => a.unidade).filter(Boolean).concat(minhaObra() ? [] : S.cfg.unidades))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+  const ms = l.map(a => media(a.itens)).filter(m => m != null), mg = ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : null;
+  const exp = l.filter(a => (media(a.itens) || 0) >= 8).length, baixo = l.filter(a => media(a.itens) != null && media(a.itens) < 4).length;
+  const f = GF.fun ? fnById(GF.fun) : null;
+  $('#main').innerHTML = `<div class="card"><div class="g4">
+    ${minhaObra() ? '' : `<div><label>${esc(U)}</label><select id="gu"><option value="">Todas</option>${unis.map(u => `<option ${GF.uni === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select></div>`}
+    <div><label>Função</label><select id="gf"><option value="">Todas</option>${S.cfg.funcoes.map(x => `<option value="${esc(x.id)}" ${GF.fun === x.id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div>
+    <div><label>De</label><input type="date" id="gd" value="${GF.de}"></div><div><label>Até</label><input type="date" id="ga" value="${GF.ate}"></div></div></div>
+  <div class="kp"><div><small>Avaliações</small><b>${l.length}</b></div><div><small>Média geral</small><b style="color:${classif(mg) ? classif(mg).c : 'inherit'}">${fmt(mg)}</b></div>
+    <div><small>Expertise (8 a 10)</small><b>${exp}</b></div><div><small>Abaixo de 4</small><b style="color:${baixo ? 'var(--er)' : 'inherit'}">${baixo}</b></div></div>
+  ${GF.uni || minhaObra() ? '' : `<div class="card"><h3>Média por ${esc(U.toLowerCase())}</h3><canvas class="ch" id="c1"></canvas></div>`}
+  ${GF.fun ? '' : '<div class="card"><h3>Média por função</h3><canvas class="ch" id="c2"></canvas></div>'}
+  <div class="card"><h3>Classificação (critérios de análise)</h3><canvas class="ch" id="c3"></canvas></div>
+  <div class="card"><h3>Média por pergunta</h3>${f ? `<canvas class="ch" id="c4" style="height:${60 + f.perguntas.length * 34}px"></canvas>` : '<p class="mut">Escolha uma função acima para ver a média de cada pergunta dela.</p>'}</div>
+  <div class="card"><h3>Evolução mensal da média</h3><canvas class="ch" id="c5"></canvas></div>`;
+  if ($('#gu')) $('#gu').onchange = e => { GF.uni = e.target.value; rGraf(); };
+  $('#gf').onchange = e => { GF.fun = e.target.value; rGraf(); };
+  $('#gd').onchange = e => { GF.de = e.target.value; rGraf(); }; $('#ga').onchange = e => { GF.ate = e.target.value; rGraf(); };
+  const agrupa = (key) => { const g = {}; l.forEach(a => { const m = media(a.itens); if (m == null) return; const k = key(a); (g[k] = g[k] || []).push(m); });
+    return Object.keys(g).sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })).map(k => [k, g[k].reduce((x, y) => x + y, 0) / g[k].length, g[k].length]); };
+  if ($('#c1')) { const d = agrupa(a => a.unidade || '–'); barras($('#c1'), d.map(x => x[0]), d.map(x => x[1]), d.map(x => x[2])); }
+  if ($('#c2')) { const d = agrupa(a => (fnById(a.funcao) || {}).nome || a.funcaoNome || a.funcao); barras($('#c2'), d.map(x => x[0]), d.map(x => x[1]), d.map(x => x[2])); }
+  pizza($('#c3'), LEG.map(L => L.t + ' (' + L.f + ')'), LEG.map(L => l.filter(a => classif(media(a.itens)) === L).length), LEG.map(L => L.c));
+  if (f && $('#c4')) { const v = f.perguntas.map((q, i) => { const ns = l.map(a => a.itens && a.itens[i] && a.itens[i].q === q ? a.itens[i].v : null).filter(n => n != null); return [i + 1 + '. ' + q, ns.length ? ns.reduce((x, y) => x + y, 0) / ns.length : null]; });
+    barrasH($('#c4'), v.map(x => x[0]), v.map(x => x[1])); }
+  const mes = agrupa(a => (a.data || '').slice(0, 7)).filter(x => x[0]); linha($('#c5'), mes.map(x => x[0].split('-').reverse().join('/')), mes.map(x => x[1]));
+}
+function prep(cv) { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; const c = cv.getContext('2d'); c.scale(d, d); c.font = '12px -apple-system,Segoe UI,Roboto,Arial'; return [c, r.width, r.height]; }
+function vazio(c, w, h) { c.fillStyle = '#8a96a8'; c.textAlign = 'center'; c.fillText('Sem dados para o filtro escolhido', w / 2, h / 2); }
+function corte(c, s, w) { s = String(s); if (c.measureText(s).width <= w) return s; while (s.length > 1 && c.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; }
+function barras(cv, lab, val, qtd) {
+  const [c, w, h] = prep(cv); if (!lab.length) return vazio(c, w, h);
+  const L = 30, B = 46, T = 18, ah = h - B - T, aw = w - L - 8;
+  c.strokeStyle = '#e3e8ef'; c.fillStyle = '#8a96a8'; c.textAlign = 'right'; c.textBaseline = 'middle';
+  for (let y = 0; y <= 10; y += 2) { const yy = T + ah - ah * y / 10; c.beginPath(); c.moveTo(L, yy); c.lineTo(w - 8, yy); c.stroke(); c.fillText(y, L - 5, yy); }
+  const bw = aw / lab.length, cw = Math.min(bw * .64, 90);
+  lab.forEach((t, i) => { const v = val[i] || 0, x = L + i * bw + (bw - cw) / 2, bh = ah * v / 10;
+    c.fillStyle = corNota(v); c.fillRect(x, T + ah - bh, cw, bh);
+    c.fillStyle = '#1d2733'; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(fmt(v, 1), x + cw / 2, T + ah - bh - 2);
+    c.fillStyle = '#556'; c.textBaseline = 'top'; c.fillText(corte(c, t, bw - 4), x + cw / 2, T + ah + 6);
+    if (qtd) { c.fillStyle = '#8a96a8'; c.fillText(qtd[i] + ' aval.', x + cw / 2, T + ah + 22); } });
+}
+function barrasH(cv, lab, val) {
+  const [c, w, h] = prep(cv); const L = Math.min(w * .55, 360), R = 40, T = 10, rh = (h - T - 24) / lab.length;
+  c.strokeStyle = '#e3e8ef'; c.fillStyle = '#8a96a8'; c.textAlign = 'center'; c.textBaseline = 'top';
+  for (let x = 0; x <= 10; x += 2) { const xx = L + (w - L - R) * x / 10; c.beginPath(); c.moveTo(xx, T); c.lineTo(xx, h - 22); c.stroke(); c.fillText(x, xx, h - 18); }
+  lab.forEach((t, i) => { const y = T + i * rh, v = val[i];
+    c.fillStyle = '#334'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(corte(c, t, L - 8), L - 6, y + rh / 2);
+    if (v == null) { c.fillStyle = '#aab'; c.textAlign = 'left'; c.fillText('sem nota', L + 4, y + rh / 2); return; }
+    const bw = (w - L - R) * v / 10; c.fillStyle = corNota(v); c.fillRect(L, y + rh * .18, bw, rh * .64);
+    c.fillStyle = '#1d2733'; c.textAlign = 'left'; c.fillText(fmt(v, 1), L + bw + 4, y + rh / 2); });
+}
+function pizza(cv, lab, val, cor) {
+  const [c, w, h] = prep(cv); const tot = val.reduce((a, b) => a + b, 0); if (!tot) return vazio(c, w, h);
+  const leg = w > 520, r = Math.min(h / 2 - 10, (leg ? w * .45 : w) / 2 - 10), cx = leg ? r + 14 : w / 2, cy = leg ? h / 2 : r + 8;
+  let a0 = -Math.PI / 2;
+  val.forEach((v, i) => { if (!v) return; const a1 = a0 + Math.PI * 2 * v / tot; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, r, a0, a1); c.closePath(); c.fillStyle = cor[i]; c.fill(); if (v < tot) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); }
+    const am = (a0 + a1) / 2; if (v / tot > .06) { c.fillStyle = '#fff'; c.font = 'bold 13px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(Math.round(v / tot * 100) + '%', cx + Math.cos(am) * r * .62, cy + Math.sin(am) * r * .62); } a0 = a1; });
+  c.font = '12px -apple-system,Segoe UI,Roboto,Arial';
+  if (leg) { lab.forEach((t, i) => { const y = h / 2 - lab.length * 12 + i * 24 + 12; c.fillStyle = cor[i]; c.fillRect(cx + r + 24, y - 7, 14, 14); c.fillStyle = '#334'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(t + ': ' + val[i], cx + r + 44, y); }); }
+  else { cv.title = lab.map((t, i) => t + ': ' + val[i]).join('\n'); }
+}
+function linha(cv, lab, val) {
+  const [c, w, h] = prep(cv); if (!lab.length) return vazio(c, w, h);
+  const L = 30, B = 30, T = 18, ah = h - B - T, aw = w - L - 20;
+  c.strokeStyle = '#e3e8ef'; c.fillStyle = '#8a96a8'; c.textAlign = 'right'; c.textBaseline = 'middle';
+  for (let y = 0; y <= 10; y += 2) { const yy = T + ah - ah * y / 10; c.beginPath(); c.moveTo(L, yy); c.lineTo(w - 8, yy); c.stroke(); c.fillText(y, L - 5, yy); }
+  const X = i => L + 10 + (lab.length === 1 ? aw / 2 : aw * i / (lab.length - 1)), Y = v => T + ah - ah * v / 10;
+  c.strokeStyle = '#25528f'; c.lineWidth = 2.5; c.beginPath(); val.forEach((v, i) => i ? c.lineTo(X(i), Y(v)) : c.moveTo(X(i), Y(v))); c.stroke();
+  const passo = Math.ceil(lab.length / Math.max(1, Math.floor(aw / 60)));
+  val.forEach((v, i) => { c.fillStyle = corNota(v); c.beginPath(); c.arc(X(i), Y(v), 5, 0, 7); c.fill(); c.fillStyle = '#1d2733'; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(fmt(v, 1), X(i), Y(v) - 7);
+    if (i % passo === 0) { c.fillStyle = '#556'; c.textBaseline = 'top'; c.fillText(lab[i], X(i), T + ah + 8); } });
+}
+
+// ---------- EDITAR FORMULÁRIO (administrador) ----------
+let EF = { fun: null, uni: null }, LG = null;
+function rEdit() {
+  const c = S.cfg, U = c.campoUnidade || 'Unidade';
+  if (!EF.fun || !fnById(EF.fun)) EF.fun = c.funcoes[0] && c.funcoes[0].id;
+  const f = fnById(EF.fun);
+  $('#main').innerHTML = `
+  <div class="card"><h3>Funções e perguntas</h3><div class="row"><select id="eFun" style="flex:1">${c.funcoes.map(x => `<option value="${esc(x.id)}" ${x.id === EF.fun ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select>
+    <button class="btn sec sm" id="eFunN">+ Nova função</button></div>
+    ${f ? `<div class="g4"><div style="grid-column:span 2"><label>Nome da função</label><input id="eFnome" value="${esc(f.nome)}"></div><div><label>Código do formulário</label><input id="eFcod" value="${esc(f.cod)}"></div><div><label>Revisão</label><input id="eFrev" value="${esc(f.rev)}"></div></div>
+    <label>Perguntas (fatores de análise)</label><div id="eQs">${f.perguntas.map((q, i) => `<div class="qe"><span class="mut" style="width:22px;padding-top:10px">${i + 1}</span><textarea data-q="${i}">${esc(q)}</textarea>
+      <div class="bt"><button class="btn sec sm" data-up="${i}">▲</button><button class="btn sec sm" data-dn="${i}">▼</button><button class="btn red sm" data-rm="${i}">✕</button></div></div>`).join('')}</div>
+    <div class="row"><button class="btn sec sm" id="eQn">+ Pergunta</button><button class="btn red sm" id="eFunX">Excluir esta função</button></div>
+    <p class="mut">As avaliações já feitas guardam o texto das perguntas da época, então mudar aqui não altera o histórico.</p>` : ''}</div>
+  <div class="card"><h3>${esc(U)}s</h3><label>Nome do campo</label><input id="eCampo" value="${esc(U)}">
+    <div id="eUnis" style="margin-top:8px">${c.unidades.map((u, i) => `<div class="li"><span>${esc(u)}</span><button class="btn red sm" data-ur="${i}">Excluir</button></div>`).join('')}</div>
+    <div class="row" style="margin-top:8px"><input id="eUniN" placeholder="Nova ${esc(U.toLowerCase())}" style="flex:1"><button class="btn sec sm" id="eUniA">Adicionar</button></div></div>
+  <div class="card"><h3>Instrutores – lista geral</h3>${lista('ins', c.instrutores)}
+    <label>Seu nome como instrutor (aparece primeiro em todas as ${esc(U.toLowerCase())}s quando você está logado)</label><input id="eAdm" value="${esc(c.insAdm || '')}"></div>
+  <div class="card"><h3>Instrutores por ${esc(U.toLowerCase())}</h3><p class="mut">Se uma ${esc(U.toLowerCase())} não tiver lista própria, usa a lista geral.</p>
+    <select id="eUo">${c.unidades.map(u => `<option ${EF.uni === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>
+    <div id="eUoL"></div></div>
+  ${LOCAL ? '' : `<div class="card"><h3>Logins das ${esc(U.toLowerCase())}s</h3><div id="lgL" class="mut">Carregando…</div>
+    <div class="row" style="margin-top:10px"><button class="btn sec sm" id="lgNovo">+ Nova ${esc(U.toLowerCase())} com login</button></div></div>`}
+  <div class="row" style="justify-content:space-between"><button class="btn red sm" id="eRest">Restaurar padrão</button><button class="btn" id="eSalvar">Salvar alterações</button></div>`;
+  if (!EF.uni) EF.uni = c.unidades[0];
+  const uo = () => { const u = $('#eUo').value; EF.uni = u; const l = (c.insObra[u] = c.insObra[u] || []);
+    $('#eUoL').innerHTML = lista('io', l) + `<button class="btn sec sm" id="eCopy" style="margin-top:6px">Copiar da lista geral</button>`;
+    ligaLista('io', l, uo); $('#eCopy').onclick = () => { c.insObra[u] = [...new Set(l.concat(c.instrutores))]; uo(); }; };
+  if ($('#eUo')) { $('#eUo').onchange = uo; if (c.unidades.length) uo(); }
+  ligaLista('ins', c.instrutores, rEdit);
+  $('#eFun').onchange = e => { EF.fun = e.target.value; rEdit(); };
+  $('#eFunN').onclick = () => { const n = prompt('Nome da nova função (ex.: Op. Rolo Compactador)'); if (!n) return; const id = n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + Date.now().toString(36).slice(-4);
+    c.funcoes.push({ id, nome: n, cod: '', rev: '01', perguntas: mk({ 6: '', 7: '', 9: '', 10: '', 11: '' }) }); EF.fun = id; rEdit(); };
+  if (f) {
+    $('#eFnome').oninput = e => f.nome = e.target.value; $('#eFcod').oninput = e => f.cod = e.target.value; $('#eFrev').oninput = e => f.rev = e.target.value;
+    document.querySelectorAll('[data-q]').forEach(t => t.oninput = () => f.perguntas[+t.dataset.q] = t.value);
+    document.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; if (i > 0) { [f.perguntas[i - 1], f.perguntas[i]] = [f.perguntas[i], f.perguntas[i - 1]]; rEdit(); } });
+    document.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; if (i < f.perguntas.length - 1) { [f.perguntas[i + 1], f.perguntas[i]] = [f.perguntas[i], f.perguntas[i + 1]]; rEdit(); } });
+    document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { f.perguntas.splice(+b.dataset.rm, 1); rEdit(); });
+    $('#eQn').onclick = () => { f.perguntas.push(''); rEdit(); };
+    $('#eFunX').onclick = () => { if (c.funcoes.length < 2) return toast('Precisa ficar pelo menos uma função.'); if (confirm('Excluir a função "' + f.nome + '"? As avaliações já feitas continuam guardadas.')) { c.funcoes = c.funcoes.filter(x => x !== f); EF.fun = null; rEdit(); } };
+  }
+  $('#eCampo').oninput = e => c.campoUnidade = e.target.value || 'Unidade';
+  $('#eAdm').oninput = e => c.insAdm = e.target.value.trim();
+  $('#eUniA').onclick = () => { const v = $('#eUniN').value.trim(); if (v && !c.unidades.includes(v)) { c.unidades.push(v); c.unidades.sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })); rEdit(); } };
+  document.querySelectorAll('[data-ur]').forEach(b => b.onclick = () => { const u = c.unidades[+b.dataset.ur]; if (LG && LG.some(x => x.obra === u)) return toast('Essa ' + U.toLowerCase() + ' tem login. Exclua o login primeiro (quadro Logins).'); if (confirm('Tirar "' + u + '" da lista? As avaliações continuam guardadas.')) { tiraObra(u); rEdit(); } });
+  $('#eRest').onclick = () => { if (!confirm('Voltar funções, perguntas e campo ao padrão? Listas de ' + U.toLowerCase() + 's e instrutores são mantidas.')) return; const p = CFG_PADRAO(); c.funcoes = p.funcoes; c.campoUnidade = p.campoUnidade; EF.fun = null; rEdit(); };
+  $('#eSalvar').onclick = async () => { c.funcoes.forEach(x => x.perguntas = x.perguntas.map(q => q.trim()).filter(Boolean));
+    try { await saveCfg(); toast('Formulário salvo.'); F = null; rEdit(); } catch (e) { toast('Erro ao salvar: ' + errMsg(e), 9000); } };
+  if (!LOCAL) rLogins();
+}
+function tiraObra(u) { const c = S.cfg; c.unidades = c.unidades.filter(x => x !== u); delete c.insObra[u]; }
+function lista(p, l) { return `<div>${l.map((n, i) => `<div class="li"><span>${esc(n)}</span><button class="btn red sm" data-${p}r="${i}">Remover</button></div>`).join('') || '<p class="mut">Lista vazia.</p>'}</div>
+  <div class="row" style="margin-top:6px"><input data-${p}n placeholder="Nome do instrutor" style="flex:1"><button class="btn sec sm" data-${p}a>Adicionar</button></div>`; }
+function ligaLista(p, l, re) {
+  document.querySelectorAll(`[data-${p}r]`).forEach(b => b.onclick = () => { l.splice(+b.getAttribute(`data-${p}r`), 1); re(); });
+  const add = document.querySelector(`[data-${p}a]`); if (add) add.onclick = () => { const i = document.querySelector(`[data-${p}n]`); const v = i.value.trim(); if (v && !l.includes(v)) { l.push(v); l.sort((a, b) => a.localeCompare(b, 'pt-BR')); re(); } };
+}
+async function rLogins() {
+  const box = $('#lgL'); if (!box) return; const U = S.cfg.campoUnidade || 'Unidade';
+  try { const r = await fnObras({ acao: 'listar' }); LG = r.logins || []; }
+  catch (e) { box.innerHTML = 'Não foi possível listar os logins: ' + esc(errMsg(e)) + '<br>Confira se a função "' + FN_OBRAS + '" foi publicada no Supabase.'; return; }
+  const semLogin = S.cfg.unidades.filter(u => !LG.some(l => l.obra === u));
+  box.innerHTML = (LG.length ? LG.map(l => `<div class="li"><span><b>${esc(l.obra)}</b> · usuário <b>${esc(l.usuario)}</b> ${l.ativo ? '' : '<span class="badge">bloqueado</span>'}<br><small class="mut">Último acesso: ${l.ultimo ? new Date(l.ultimo).toLocaleString('pt-BR') : 'nunca'}</small></span>
+    <span class="row"><button class="btn sec sm" data-ls="${esc(l.id)}">Trocar senha</button><button class="btn sec sm" data-la="${esc(l.id)}">${l.ativo ? 'Bloquear' : 'Liberar'}</button><button class="btn red sm" data-lx="${esc(l.id)}">Excluir</button></span></div>`).join('') : '<p>Nenhum login criado.</p>')
+    + (semLogin.length ? `<p class="mut" style="margin-top:10px">${esc(U)}s sem login:</p>` + semLogin.map(u => `<div class="li"><span>${esc(u)}</span><button class="btn sm" data-lc="${esc(u)}">Criar login</button></div>`).join('') : '');
+  const achar = id => LG.find(x => x.id === id);
+  box.querySelectorAll('[data-lc]').forEach(b => b.onclick = () => criarLogin(b.dataset.lc));
+  box.querySelectorAll('[data-ls]').forEach(b => b.onclick = async () => { const l = achar(b.dataset.ls); const s = prompt('Nova senha para ' + l.usuario + ' (mínimo 6 caracteres):', gerarSenha()); if (!s) return;
+    try { await fnObras({ acao: 'senha', id: l.id, senha: s }); mostraSenha(l.usuario, s); } catch (e) { toast('Erro: ' + errMsg(e), 8000); } });
+  box.querySelectorAll('[data-la]').forEach(b => b.onclick = async () => { const l = achar(b.dataset.la); try { await fnObras({ acao: 'ativo', id: l.id, ativo: !l.ativo }); toast(l.ativo ? 'Login bloqueado.' : 'Login liberado.'); rLogins(); } catch (e) { toast('Erro: ' + errMsg(e), 8000); } });
+  box.querySelectorAll('[data-lx]').forEach(b => b.onclick = async () => { const l = achar(b.dataset.lx); if (!confirm('Excluir o login ' + l.usuario + ' e tirar "' + l.obra + '" da lista? As avaliações continuam guardadas.')) return;
+    try { await fnObras({ acao: 'excluir', id: l.id }); tiraObra(l.obra); await saveCfg(); toast('Login excluído.'); rEdit(); } catch (e) { toast('Erro: ' + errMsg(e), 8000); } });
+  $('#lgNovo').onclick = () => { const u = prompt('Nome da nova ' + U.toLowerCase() + ':'); if (u && u.trim()) criarLogin(u.trim()); };
+}
+function gerarSenha() { const c = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; const r = crypto.getRandomValues(new Uint32Array(8)); r.forEach(x => s += c[x % c.length]); return s; }
+async function criarLogin(obra) {
+  const sug = 'obra' + obra.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+  const u = prompt('Usuário para "' + obra + '" (só letras, números, ponto ou traço):', sug); if (!u) return;
+  const s = prompt('Senha (mínimo 6 caracteres):', gerarSenha()); if (!s) return;
+  try { await fnObras({ acao: 'criar', obra, usuario: u.trim().toLowerCase(), senha: s });
+    if (!S.cfg.unidades.includes(obra)) { S.cfg.unidades.push(obra); S.cfg.unidades.sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })); }
+    await saveCfg(); mostraSenha(u.trim().toLowerCase(), s); rEdit();
+  } catch (e) { toast('Erro ao criar login: ' + errMsg(e), 9000); }
+}
+function mostraSenha(u, s) {
+  const d = document.createElement('div'); d.className = 'modal'; const txt = 'Usuário: ' + u + '\nSenha: ' + s;
+  d.innerHTML = `<div class="box"><h3 style="color:var(--az)">Login pronto</h3><p>Passe estes dados para a equipe:</p><pre style="background:var(--cl);padding:12px;border-radius:8px;font-size:16px">${esc(txt)}</pre>
+  <div class="row"><button class="btn" data-c>Copiar</button><button class="btn sec" data-x>Fechar</button></div></div>`;
+  document.body.appendChild(d); d.querySelector('[data-x]').onclick = () => d.remove();
+  d.querySelector('[data-c]').onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Copiado.'), () => toast('Copie manualmente.')); };
+}
+
+// ---------- ENTREGA DE ARQUIVOS (PDF, Excel, backup) ----------
+let dlT;
+function barra(url, nome, txt) {
+  let b = $('#dlbar'); if (b) b.remove(); b = document.createElement('div'); b.id = 'dlbar'; b.className = 'dlbar';
+  b.innerHTML = `<span>${esc(nome)}</span><a href="${url}" download="${esc(nome)}" target="_blank" rel="noopener">${txt}</a><button aria-label="Fechar">×</button>`;
+  document.body.appendChild(b); b.querySelector('button').onclick = () => b.remove(); clearTimeout(dlT); dlT = setTimeout(() => b.remove(), 120000);
+}
+async function dl(blob, nome) {
+  nome = nome.replace(/[\\/:*?"<>|]+/g, '-');
+  if (NATIVE) {
+    const P = Capacitor.Plugins; const b64 = await new Promise((ok, er) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = er; r.readAsDataURL(blob); });
+    const w = await P.Filesystem.writeFile({ path: nome, data: b64, directory: 'CACHE' });
+    try { await P.Share.share({ title: nome, url: w.uri }); } catch (e) { if (!/cancel/i.test(errMsg(e))) toast('Arquivo salvo, mas não foi possível compartilhar: ' + errMsg(e), 8000); }
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  if (IOS) {
+    try { const f = new File([blob], nome, { type: blob.type }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: nome }); return; } }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+    barra(url, nome, 'Abrir arquivo'); return;
+  }
+  const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+  barra(url, nome, 'Baixar');
+}
+const nomeArq = a => ('ADCO ' + (a.nome || 'sem nome') + ' ' + (a.data || '')).trim().replace(/\s+/g, '_');
+
+// ---------- PDF (pdf-lib, mesmo desenho do formulário em papel, sem data de admissão e autoavaliação) ----------
+let logoBytes = null;
+async function getLogo() { if (logoBytes) return logoBytes; const r = await fetch('logo.png'); logoBytes = new Uint8Array(await r.arrayBuffer()); return logoBytes; }
+function safe(s) { return String(s == null ? '' : s).replace(/\r/g, '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[^\n\x20-\x7E -ÿ–—•…]/g, ''); }
+function wrap(font, s, size, w) {
+  const out = []; safe(s).split('\n').forEach(par => { let ln = ''; par.split(/\s+/).forEach(word => { const t = ln ? ln + ' ' + word : word;
+    if (font.widthOfTextAtSize(t, size) <= w) ln = t; else { if (ln) out.push(ln); ln = word; while (font.widthOfTextAtSize(ln, size) > w && ln.length > 1) { let k = ln.length - 1; while (k > 1 && font.widthOfTextAtSize(ln.slice(0, k), size) > w) k--; out.push(ln.slice(0, k)); ln = ln.slice(k); } } }); out.push(ln); });
+  return out;
+}
+function hex(c) { const n = parseInt(c.slice(1), 16); return PDFLib.rgb((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); }
+async function montaPdf(lista) {
+  if (!window.PDFLib) throw new Error('biblioteca do PDF não carregou');
+  const { PDFDocument, StandardFonts, rgb } = PDFLib;
+  const doc = await PDFDocument.create(); doc.setTitle(lista.length === 1 ? 'ADCO - ' + safe(lista[0].nome) : 'ADCO - relatório'); doc.setCreator('ADCO Fagundes');
+  const R = await doc.embedFont(StandardFonts.Helvetica), B = await doc.embedFont(StandardFonts.HelveticaBold);
+  let logo = null; try { logo = await doc.embedPng(await getLogo()); } catch (e) {}
+  const W = 841.92, H = 595.32, M = 24, X0 = M, X1 = W - M, AZ = hex('#1c3e6e'), CZ = hex('#eef3f9'), PR = rgb(0, 0, 0), CI = hex('#555f6d');
+  for (const a of lista) {
+    let pg = doc.addPage([W, H]);
+    const T = (t, x, y, o = {}) => { const f = o.b ? B : R, s = o.s || 8.5; t = safe(t); let xx = x; if (o.c) xx = x - f.widthOfTextAtSize(t, s) / 2; if (o.r) xx = x - f.widthOfTextAtSize(t, s); pg.drawText(t, { x: xx, y, size: s, font: f, color: o.cor || PR }); };
+    const box = (x, y, w, h, fill) => pg.drawRectangle({ x, y, width: w, height: h, borderColor: PR, borderWidth: .7, color: fill || undefined });
+    const area = (x, yTop, w, h, titulo, txt, s = 8.5) => { box(x, yTop - h, w, h); let y = yTop - 11; if (titulo) { T(titulo, x + 4, y, { b: true, s: 8 }); y -= 11; }
+      for (const l of wrap(R, txt || '', s, w - 8)) { if (y < yTop - h + 4) break; T(l, x + 4, y, { s }); y -= s + 2.5; } };
+    const m = media(a.itens), cl = classif(m), U = (S.cfg.campoUnidade || 'Unidade').toUpperCase();
+    // cabeçalho
+    let y = H - M; const hh = 40; box(X0, y - hh, X1 - X0, hh);
+    if (logo) { const lw = 150, lh = lw * logo.height / logo.width; pg.drawImage(logo, { x: X0 + 8, y: y - hh / 2 - lh / 2, width: lw, height: lh }); }
+    T('ANÁLISE DE DESEMPENHO DE CONDUTORES E OPERADORES - ADCO', (X0 + X1) / 2 + 40, y - 25, { b: true, s: 13, c: true });
+    pg.drawLine({ start: { x: X1 - 120, y }, end: { x: X1 - 120, y: y - hh }, thickness: .7 });
+    T(a.cod || '', X1 - 60, y - 17, { b: true, s: 9, c: true }); T('REVISÃO: ' + (a.rev || ''), X1 - 60, y - 30, { s: 8.5, c: true });
+    y -= hh;
+    // linha de identificação: nome | função | tempo de função | unidade
+    const ih = 30, c1 = 300, c2 = 260, c3 = 120; const xs = [X0, X0 + c1, X0 + c1 + c2, X0 + c1 + c2 + c3, X1];
+    for (let i = 0; i < 4; i++) box(xs[i], y - ih, xs[i + 1] - xs[i], ih);
+    T('NOME:', xs[0] + 4, y - 11, { b: true, s: 7.5 }); T(a.nome, xs[0] + 4, y - 24, { s: 10 });
+    T('FUNÇÃO:', xs[1] + 4, y - 11, { b: true, s: 7.5 }); T(wrap(R, (a.funcaoNome || '').toUpperCase(), 9, c2 - 8)[0], xs[1] + 4, y - 24, { s: 9 });
+    T('TEMPO DE FUNÇÃO', xs[2] + 4, y - 11, { b: true, s: 7.5 }); T(a.tempo || '', xs[2] + 4, y - 24, { s: 9 });
+    T(U, xs[3] + 4, y - 11, { b: true, s: 7.5 }); T(a.unidade || '', xs[3] + 4, y - 24, { s: 10 });
+    y -= ih;
+    // tabela de itens
+    const cw = [34, 330, 90], tx = [X0, X0 + cw[0], X0 + cw[0] + cw[1], X0 + cw[0] + cw[1] + cw[2], X1];
+    const th = 20; for (let i = 0; i < 4; i++) box(tx[i], y - th, tx[i + 1] - tx[i], th, CZ);
+    T('ITEM', (tx[0] + tx[1]) / 2, y - 13, { b: true, s: 7.5, c: true }); T('FATOR DE ANÁLISE', (tx[1] + tx[2]) / 2, y - 13, { b: true, s: 7.5, c: true });
+    T('NOTA DO AVALIADOR', (tx[2] + tx[3]) / 2, y - 13, { b: true, s: 7.5, c: true }); T('COLABORADOR RECEBEU ORIENTAÇÕES NAS SEGUINTES QUESTÕES', (tx[3] + tx[4]) / 2, y - 13, { b: true, s: 7.5, c: true });
+    y -= th;
+    const itens = a.itens || [], fs = itens.length > 14 ? 7 : 8;
+    const rowsH = itens.map(it => { const l1 = wrap(R, it.q, fs, cw[1] - 8).length, l2 = wrap(R, it.o || '', fs - .5, tx[4] - tx[3] - 8).length; return Math.max(18, Math.max(l1, l2) * (fs + 2) + 6); });
+    const disp = y - (M + 200); const tot = rowsH.reduce((s, h) => s + h, 0); const k = Math.min(disp / tot, 1.45);
+    itens.forEach((it, i) => { const rh = rowsH[i] * k; for (let j = 0; j < 4; j++) box(tx[j], y - rh, tx[j + 1] - tx[j], rh);
+      T(String(i + 1), (tx[0] + tx[1]) / 2, y - rh / 2 - 3, { s: 8.5, c: true });
+      const lq = wrap(R, it.q, fs, cw[1] - 8); let yy = y - rh / 2 + (lq.length - 1) * (fs + 2) / 2 - fs / 2 + 1; lq.forEach(l => { T(l, tx[1] + 4, yy, { s: fs }); yy -= fs + 2; });
+      if (it.v != null) T(String(it.v), (tx[2] + tx[3]) / 2, y - rh / 2 - 4, { b: true, s: 11, c: true, cor: hex(corNota(it.v)) }); else T('–', (tx[2] + tx[3]) / 2, y - rh / 2 - 3, { s: 9, c: true, cor: CI });
+      const lo = wrap(R, it.o || '', fs - .5, tx[4] - tx[3] - 8); yy = y - rh / 2 + (lo.length - 1) * (fs + 1.5) / 2 - fs / 2 + 1; lo.forEach(l => { T(l, tx[3] + 4, yy, { s: fs - .5 }); yy -= fs + 1.5; });
+      y -= rh; });
+    // média
+    const mh = 22; box(tx[0], y - mh, tx[2] - tx[0], mh); box(tx[2], y - mh, X1 - tx[2], mh);
+    T('MÉDIA (SOMA DOS FATORES DE ANÁLISE / DIVIDA PELO NÚMERO DE ITENS AVALIADOS)', (tx[0] + tx[2]) / 2, y - 14, { b: true, s: 7.5, c: true });
+    const nAv = itens.filter(i => i.v != null).length;
+    T('MÉDIA DO AVALIADOR:', tx[2] + 6, y - 14, { b: true, s: 8 }); T(fmt(m) + (cl ? '   –   ' + cl.t.toUpperCase() : ''), tx[2] + 100, y - 14.5, { b: true, s: 10, cor: cl ? hex(cl.c) : PR });
+    T(nAv + ' de ' + itens.length + ' itens avaliados', X1 - 6, y - 14, { s: 7.5, r: true, cor: CI });
+    y -= mh;
+    // data, responsável, assinaturas
+    const lw = tx[2] - tx[0], linhas = [['DATA DA ANÁLISE E FEEDBACK DD/MM/AA', dBR(a.data), 16], ['NOME LEGÍVEL DO RESPONSÁVEL PELA ANÁLISE', a.responsavel, 16], ['ASSINATURA/ RUBRICA DO RESPONSÁVEL PELA ANÁLISE', null, 30, a.sigR], ['ASSINATURA/ RUBRICA DO COLABORADOR ANALISADO', null, 30, a.sigC]];
+    for (const [rot, val, h, sig] of linhas) { box(tx[0], y - h, lw, h); box(tx[2], y - h, X1 - tx[2], h); T(rot, (tx[0] + tx[2]) / 2, y - h / 2 - 3, { b: true, s: 7.5, c: true });
+      if (val) T(val, tx[2] + 6, y - h / 2 - 3.5, { s: 9.5 });
+      if (sig) { try { const im = await doc.embedPng(sig); const sh = h - 3, sw = Math.min(220, sh * im.width / im.height); pg.drawImage(im, { x: tx[2] + 8, y: y - h + 1.5, width: sw, height: sh }); } catch (e) {} }
+      y -= h; }
+    // legenda
+    y -= 6; const lh = 34; box(X0, y - lh, 220, lh); T('CRITÉRIOS DE ANÁLISE', X0 + 110, y - 12, { b: true, s: 8, c: true }); T('Coloque nota em cada item conforme a legenda', X0 + 110, y - 23, { s: 7, c: true, cor: CI });
+    const lgw = (X1 - X0 - 220) / 5;
+    LEG.forEach((L, i) => { const x = X0 + 220 + i * lgw; box(x, y - lh, lgw, lh, hex(L.c)); T(L.f, x + lgw / 2, y - 12, { b: true, s: 8.5, c: true, cor: rgb(1, 1, 1) }); const lt = wrap(B, L.t.toUpperCase(), 6.4, lgw - 6); lt.slice(0, 2).forEach((s2, j) => T(s2, x + lgw / 2, y - 21 - j * 7.5 + (lt.length > 1 ? 0 : -2), { b: true, s: 6.4, c: true, cor: rgb(1, 1, 1) })); });
+    // ---- página 2: plano de ação, laudo, feedback ----
+    pg = doc.addPage([W, H]); y = H - M;
+    const t2 = (t, yy) => { box(X0, yy - 18, X1 - X0, 18, CZ); T(t, (X0 + X1) / 2, yy - 12.5, { b: true, s: 9.5, c: true }); return yy - 18; };
+    T('ADCO · ' + safe(a.nome) + ' · ' + safe(a.funcaoNome) + ' · ' + dBR(a.data), X0, y - 8, { s: 8, cor: CI }); T((a.cod || '') + ' · página 2', X1, y - 8, { s: 8, r: true, cor: CI }); y -= 16;
+    y = t2('PLANO DE AÇÃO - ANÁLISE DE DESEMPENHO', y); y = t2('EVOLUÇÃO DO COLABORADOR', y);
+    const pw = (X1 - X0) / 2, ph = 34;
+    PLANO.forEach(([k, t], i) => { const x = X0 + (i % 2) * pw, yy = y - Math.floor(i / 2) * ph; const p = (a.plano || {})[k] || {}; box(x, yy - ph, pw, ph);
+      pg.drawRectangle({ x: x + 6, y: yy - 17, width: 10, height: 10, borderColor: PR, borderWidth: .8 }); if (p.on) T('X', x + 11, yy - 15.5, { b: true, s: 9, c: true });
+      T(t + ':', x + 22, yy - 15, { b: true, s: 8.5 }); const lt = wrap(R, p.tx || '', 8, pw - 30 - B.widthOfTextAtSize(t + ':', 8.5)); if (lt[0]) T(lt[0], x + 26 + B.widthOfTextAtSize(t + ':', 8.5), yy - 15, { s: 8 }); if (lt[1]) T(lt[1], x + 22, yy - 27, { s: 8 }); });
+    y -= ph * 2;
+    y = t2('LAUDO COMPLEMENTAR - ANÁLISE E CONSIDERAÇÕES', y); area(X0, y, X1 - X0, 120, '', a.laudo, 9); y -= 120;
+    y = t2('FEEDBACK - ADCO', y); const fh = 120;
+    area(X0, y, pw, fh, 'PRINCIPAIS PONTOS DE DESTAQUE', a.destaques, 9); area(X0 + pw, y, pw, fh, 'PRINCIPAIS ITENS DE MELHORIA', a.melhorias, 9); y -= fh;
+    const oh = Math.max(40, y - M - 18); area(X0, y, X1 - X0 - 170, oh, 'OBSERVAÇÕES', a.obs, 9); box(X1 - 170, y - oh, 170, oh); T('DEVOLUÇÃO ATÉ', X1 - 85, y - 12, { b: true, s: 8, c: true }); T(a.devolucao ? dBR(a.devolucao) : '____/____/______', X1 - 85, y - 30, { s: 10, c: true });
+    T('Gerado pelo app ADCO em ' + new Date().toLocaleString('pt-BR'), X0, M - 12, { s: 6.5, cor: CI });
+  }
+  return new Blob([await doc.save()], { type: 'application/pdf' });
+}
+async function baixarPdf(a) {
+  try { if (!a) throw new Error('avaliação não encontrada'); await dl(await montaPdf([a]), nomeArq(a) + '.pdf'); }
+  catch (e) { toast('Erro ao gerar PDF: ' + errMsg(e), 9000); console.error(e); }
+}
+async function baixarPdfGeral(l) {
+  if (!l.length) return toast('Nenhuma avaliação no filtro.');
+  if (l.length > 150 && !confirm('São ' + l.length + ' avaliações (2 páginas cada). Pode demorar. Continuar?')) return;
+  try { toast('Gerando PDF com ' + l.length + ' avaliações…', 20000); await dl(await montaPdf(l), 'ADCO_relatorio_' + hoje() + '.pdf'); toast('PDF pronto.'); }
+  catch (e) { toast('Erro ao gerar PDF: ' + errMsg(e), 9000); }
+}
+
+// ---------- EXCEL (.xlsx gerado com JSZip) ----------
+function colL(n) { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+const xe = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+function sheetXml(rows, larg) {
+  const cols = larg ? '<cols>' + larg.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>' : '';
+  const body = rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => { const ref = colL(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
+    if (v == null || v === '') return ri === 0 ? `<c r="${ref}"${st}/>` : '';
+    if (typeof v === 'number' && isFinite(v)) return `<c r="${ref}"${st}${ri ? ' s="2"' : ''}><v>${Math.round(v * 100) / 100}</v></c>`;
+    return `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xe(v)}</t></is></c>`; }).join('') + '</row>').join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${cols}<sheetData>${body}</sheetData>${rows.length > 1 ? `<autoFilter ref="A1:${colL(rows[0].length - 1)}${rows.length}"/>` : ''}</worksheet>`;
+}
+async function xlsx(sheets) {
+  const z = new JSZip();
+  z.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`);
+  z.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  z.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${xe(s.nome)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets>${sheets.map((s, i) => s.rows.length > 1 ? `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xe(s.nome)}'!$A$1:$${colL(s.rows[0].length - 1)}$${s.rows.length}</definedName></definedNames>` : '').filter(Boolean)[0] || ''}</workbook>`);
+  z.file('xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+  z.file('xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1C3E6E"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1"/></cellXfs></styleSheet>`);
+  sheets.forEach((s, i) => z.file(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s.rows, s.larg)));
+  return z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+async function baixarExcel(l) {
+  try {
+    if (!window.JSZip) throw new Error('biblioteca do Excel não carregou');
+    if (!l.length) return toast('Nenhuma avaliação no filtro.');
+    const U = S.cfg.campoUnidade || 'Unidade', nMax = Math.max(12, ...l.map(a => (a.itens || []).length));
+    const pl = a => PLANO.filter(([k]) => a.plano && a.plano[k] && a.plano[k].on).map(([k, t]) => t + (a.plano[k].tx ? ': ' + a.plano[k].tx : '')).join(' | ');
+    const s1 = [['Data', U, 'Função', 'Formulário', 'Nome', 'Tempo de função', 'Responsável'].concat(Array.from({ length: nMax }, (_, i) => 'Item ' + (i + 1))).concat(['Itens avaliados', 'Média', 'Classificação', 'Plano de ação', 'Laudo complementar', 'Pontos de destaque', 'Itens de melhoria', 'Observações', 'Devolução até'])];
+    l.forEach(a => { const m = media(a.itens), c = classif(m); s1.push([dBR(a.data), a.unidade || '', a.funcaoNome || a.funcao, a.cod || '', a.nome, a.tempo || '', a.responsavel || '']
+      .concat(Array.from({ length: nMax }, (_, i) => a.itens && a.itens[i] && a.itens[i].v != null ? a.itens[i].v : '')).concat([(a.itens || []).filter(i => i.v != null).length, m, c ? c.t : '', pl(a), a.laudo || '', a.destaques || '', a.melhorias || '', a.obs || '', dBR(a.devolucao)])); });
+    const s2 = [['Data', U, 'Função', 'Nome', 'Item', 'Fator de análise', 'Nota', 'Orientação dada']];
+    l.forEach(a => (a.itens || []).forEach((it, i) => s2.push([dBR(a.data), a.unidade || '', a.funcaoNome || a.funcao, a.nome, i + 1, it.q, it.v != null ? it.v : '', it.o || ''])));
+    const s3 = [['Agrupamento', 'Nome', 'Avaliações', 'Média'].concat(LEG.map(L => L.t + ' (' + L.f + ')'))];
+    const grp = (tit, key) => { const g = {}; l.forEach(a => { const k = key(a) || '–'; (g[k] = g[k] || []).push(a); });
+      Object.keys(g).sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })).forEach(k => { const ms = g[k].map(a => media(a.itens)).filter(m => m != null);
+        s3.push([tit, k, g[k].length, ms.length ? ms.reduce((x, y) => x + y, 0) / ms.length : ''].concat(LEG.map(L => g[k].filter(a => classif(media(a.itens)) === L).length))); }); };
+    grp('Geral', () => 'Todas'); grp(U, a => a.unidade); grp('Função', a => a.funcaoNome || a.funcao); grp('Responsável', a => a.responsavel);
+    const blob = await xlsx([{ nome: 'Avaliações', rows: s1, larg: [11, 12, 30, 13, 30, 15, 26].concat(Array(nMax).fill(8)).concat([10, 8, 28, 40, 40, 40, 40, 30, 12]) },
+      { nome: 'Itens', rows: s2, larg: [11, 12, 30, 30, 6, 70, 7, 50] }, { nome: 'Resumo', rows: s3, larg: [14, 32, 12, 8, 14, 14, 14, 14, 14] }]);
+    await dl(blob, 'ADCO_avaliacoes_' + hoje() + '.xlsx');
+  } catch (e) { toast('Erro ao gerar Excel: ' + errMsg(e), 9000); console.error(e); }
+}
+
+// ---------- início ----------
+async function iniciar() {
+  if (!LOCAL) { await carregarPerfil(); await carregarCfg(); }
+  shell(); render();
+  if (!LOCAL) { await enviarFila(); await carregar(); if (S.tab === 'hist' || S.tab === 'graf') render(); pend(); }
+}
+if (LOCAL || S.ses) iniciar(); else telaLogin();
+if (!NATIVE && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
