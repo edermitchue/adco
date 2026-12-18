@@ -116,7 +116,7 @@ const SB_URL = 'https://irgvbpzfoziufusmohei.supabase.co';
 const SB_KEY = 'sb_publishable_dHftFvXFCBzEhPoTiI5PfA_cCjstH4I';
 const DOM = 'adco.app';       // login: usuario@adco.app (a pessoa digita só "usuario")
 const FN_OBRAS = 'gerenciar-obras';
-const VERSAO = '1.0.0';
+const VERSAO = '1.1.0';
 // -------------------------------------------------------------------------------------
 const LOCAL = !SB_URL || !SB_KEY;   // sem Supabase: modo local (dados só neste aparelho)
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
@@ -481,7 +481,7 @@ function rHist() {
   const l = filtrada(), gs = hGroups(l);
   $('#main').innerHTML = `<div class="card"><div class="g2"><div><label>Buscar por nome ou responsável</label><input id="hq" value="${esc(HF.q)}" placeholder="Digite um nome"></div>
     <div><label>Função</label><select id="hf"><option value="">Todas</option>${S.cfg.funcoes.map(f => `<option value="${esc(f.id)}" ${HF.fun === f.id ? 'selected' : ''}>${esc(f.nome)}</option>`).join('')}</select></div></div>
-    <div class="row" style="margin-top:12px"><button class="btn sm" id="hx">Excel</button><button class="btn sec sm" id="hpg">PDF geral</button><button class="btn sec sm" id="hb">Backup (JSON)</button>
+    <div class="row" style="margin-top:12px"><button class="btn sm" id="hx">Excel + dashboard</button><button class="btn sec sm" id="hpg">PDF geral</button><button class="btn sec sm" id="hb">Backup (JSON)</button>
     ${isGestor() ? '<button class="btn sec sm" id="hi">Importar backup</button><input type="file" id="hif" accept=".json,application/json" class="hide">' : ''}
     ${LOCAL ? '' : '<button class="btn sec sm" id="hr">Atualizar</button>'}<span class="mut">${l.length} avaliação(ões)</span></div></div>
   <div id="hg">${gs.length ? gs.map(g => { const ms = g.l.map(a => media(a.itens)).filter(m => m != null); const mg = ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : null;
@@ -491,7 +491,7 @@ function rHist() {
     : '<div class="card mut">Nenhuma avaliação encontrada.</div>'}</div>`;
   $('#hq').oninput = e => { HF.q = e.target.value; const p = e.target.selectionStart; rHist(); const i = $('#hq'); i.focus(); i.setSelectionRange(p, p); };
   $('#hf').onchange = e => { HF.fun = e.target.value; rHist(); };
-  $('#hx').onclick = () => baixarExcel(filtrada());
+  $('#hx').onclick = () => baixarExcel(filtrada(), [HF.fun ? (fnById(HF.fun) || {}).nome : '', HF.q ? 'busca "' + HF.q + '"' : ''].filter(Boolean).join(', '));
   $('#hpg').onclick = () => baixarPdfGeral(filtrada());
   $('#hb').onclick = () => dl(new Blob([JSON.stringify({ app: 'ADCO', versao: VERSAO, gerado: new Date().toISOString(), cfg: S.cfg, avaliacoes: visiveis() }, null, 1)], { type: 'application/json' }), 'ADCO_backup_' + hoje() + '.json');
   if ($('#hr')) $('#hr').onclick = async () => { await enviarFila(); await carregar(); rHist(); toast('Lista atualizada.'); };
@@ -543,6 +543,7 @@ function rGraf() {
     ${minhaObra() ? '' : `<div><label>${esc(U)}</label><select id="gu"><option value="">Todas</option>${unis.map(u => `<option ${GF.uni === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select></div>`}
     <div><label>Função</label><select id="gf"><option value="">Todas</option>${S.cfg.funcoes.map(x => `<option value="${esc(x.id)}" ${GF.fun === x.id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div>
     <div><label>De</label><input type="date" id="gd" value="${GF.de}"></div><div><label>Até</label><input type="date" id="ga" value="${GF.ate}"></div></div></div>
+  <div class="row" style="margin:-4px 0 12px"><button class="btn sm" id="gx">Exportar Excel com dashboard</button><span class="mut">usa os filtros acima</span></div>
   <div class="kp"><div><small>Avaliações</small><b>${l.length}</b></div><div><small>Média geral</small><b style="color:${classif(mg) ? classif(mg).c : 'inherit'}">${fmt(mg)}</b></div>
     <div><small>Expertise (8 a 10)</small><b>${exp}</b></div><div><small>Abaixo de 4</small><b style="color:${baixo ? 'var(--er)' : 'inherit'}">${baixo}</b></div></div>
   ${GF.uni || minhaObra() ? '' : `<div class="card"><h3>Média por ${esc(U.toLowerCase())}</h3><canvas class="ch" id="c1"></canvas></div>`}
@@ -550,6 +551,7 @@ function rGraf() {
   <div class="card"><h3>Classificação (critérios de análise)</h3><canvas class="ch" id="c3"></canvas></div>
   <div class="card"><h3>Média por pergunta</h3>${f ? `<canvas class="ch" id="c4" style="height:${60 + f.perguntas.length * 34}px"></canvas>` : '<p class="mut">Escolha uma função acima para ver a média de cada pergunta dela.</p>'}</div>
   <div class="card"><h3>Evolução mensal da média</h3><canvas class="ch" id="c5"></canvas></div>`;
+  $('#gx').onclick = () => baixarExcel(l, [GF.uni ? U + ' ' + GF.uni : '', f ? f.nome : '', GF.de ? 'de ' + dBR(GF.de) : '', GF.ate ? 'até ' + dBR(GF.ate) : ''].filter(Boolean).join(', '));
   if ($('#gu')) $('#gu').onchange = e => { GF.uni = e.target.value; rGraf(); };
   $('#gf').onchange = e => { GF.fun = e.target.value; rGraf(); };
   $('#gd').onchange = e => { GF.de = e.target.value; rGraf(); }; $('#ga').onchange = e => { GF.ate = e.target.value; rGraf(); };
@@ -829,45 +831,193 @@ async function baixarPdfGeral(l) {
   catch (e) { toast('Erro ao gerar PDF: ' + errMsg(e), 9000); }
 }
 
-// ---------- EXCEL (.xlsx gerado com JSZip) ----------
+// ---------- EXCEL (.xlsx gerado com JSZip, com aba Dashboard e gráficos nativos) ----------
 function colL(n) { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
 const xe = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
-function sheetXml(rows, larg) {
+// estilos (índice em cellXfs): 0 normal, 1 cabeçalho, 2 número 0,00, 3 título, 4 subtítulo, 5 rótulo do indicador, 6 indicador 0,00, 7 indicador inteiro, 8 título de seção, 9 inteiro
+const XS = { cab: 1, num: 2, tit: 3, sub: 4, kl: 5, kv: 6, ki: 7, sec: 8, int: 9 };
+// célula: valor simples ou { v, f (fórmula), s (estilo) }
+function cellXml(c, ref, sPad) {
+  if (c == null || c === '') return '';
+  const o = (typeof c === 'object') ? c : { v: c };
+  const s = o.s != null ? o.s : sPad;
+  const st = s ? ` s="${s}"` : '';
+  const f = o.f ? `<f>${xe(o.f)}</f>` : '';
+  const v = o.v;
+  if (typeof v === 'number' && isFinite(v)) return `<c r="${ref}"${st}>${f}<v>${Math.round(v * 10000) / 10000}</v></c>`;
+  if (o.f) return `<c r="${ref}"${st} t="str">${f}<v>${xe(v == null ? '' : v)}</v></c>`;
+  return `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+}
+function sheetXml(sh) {
+  const rows = sh.rows, larg = sh.larg;
   const cols = larg ? '<cols>' + larg.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>' : '';
-  const body = rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => { const ref = colL(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
-    if (v == null || v === '') return ri === 0 ? `<c r="${ref}"${st}/>` : '';
-    if (typeof v === 'number' && isFinite(v)) return `<c r="${ref}"${st}${ri ? ' s="2"' : ''}><v>${Math.round(v * 100) / 100}</v></c>`;
-    return `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xe(v)}</t></is></c>`; }).join('') + '</row>').join('');
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${cols}<sheetData>${body}</sheetData>${rows.length > 1 ? `<autoFilter ref="A1:${colL(rows[0].length - 1)}${rows.length}"/>` : ''}</worksheet>`;
+  const body = rows.map((r, ri) => { if (!r) return ''; const alt = sh.alt && sh.alt[ri] ? ` ht="${sh.alt[ri]}" customHeight="1"` : '';
+    return `<row r="${ri + 1}"${alt}>` + r.map((c, ci) => { const ref = colL(ci) + (ri + 1);
+      if (sh.tabela && ri === 0) return cellXml(c == null ? '' : c, ref, XS.cab) || `<c r="${ref}" s="${XS.cab}"/>`;
+      const pad = sh.tabela && typeof c === 'number' ? (Number.isInteger(c) ? 0 : XS.num) : 0;
+      return cellXml(c, ref, pad); }).join('') + '</row>'; }).join('');
+  const vista = sh.tabela ? '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+    : `<sheetViews><sheetView workbookViewId="0" showGridLines="0"${sh.ativa ? ' tabSelected="1"' : ''}/></sheetViews>`;
+  const filtro = sh.tabela && rows.length > 1 ? `<autoFilter ref="A1:${colL(rows[0].length - 1)}${rows.length}"/>` : '';
+  const merges = sh.merges && sh.merges.length ? `<mergeCells count="${sh.merges.length}">${sh.merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '';
+  const draw = sh.graficos && sh.graficos.length ? '<drawing r:id="rId1"/>' : '';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${vista}<sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${body}</sheetData>${filtro}${merges}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup orientation="landscape" paperSize="9" fitToHeight="0"/>${draw}</worksheet>`;
+}
+// gráfico nativo do Excel. g = { tipo: 'barra'|'barraH'|'pizza'|'linha', titulo, aba, cat: [c, l1, l2], val: [c, l1, l2], nomes, valores, cores?, max10? }
+function chartXml(g) {
+  const ref = (c, l1, l2) => `'${g.aba.replace(/'/g, "''")}'!$${colL(c)}$${l1}:$${colL(c)}$${l2}`;
+  const n = g.nomes.length;
+  const strCache = `<c:strCache><c:ptCount val="${n}"/>${g.nomes.map((t, i) => `<c:pt idx="${i}"><c:v>${xe(t)}</c:v></c:pt>`).join('')}</c:strCache>`;
+  const numCache = `<c:numCache><c:formatCode>0.0</c:formatCode><c:ptCount val="${n}"/>${g.valores.map((v, i) => v == null || v === '' ? '' : `<c:pt idx="${i}"><c:v>${v}</c:v></c:pt>`).join('')}</c:numCache>`;
+  const cat = `<c:cat><c:strRef><c:f>${xe(ref(...g.cat))}</c:f>${strCache}</c:strRef></c:cat>`;
+  const val = `<c:val><c:numRef><c:f>${xe(ref(...g.val))}</c:f>${numCache}</c:numRef></c:val>`;
+  const cor = h => `<c:spPr><a:solidFill><a:srgbClr val="${h.replace('#', '')}"/></a:solidFill></c:spPr>`;
+  const txt = (sz, b, corH) => `<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="${sz}" b="${b ? 1 : 0}"><a:solidFill><a:srgbClr val="${corH || '33414F'}"/></a:solidFill></a:defRPr></a:pPr><a:endParaRPr lang="pt-BR"/></a:p></c:txPr>`;
+  const titulo = `<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1300" b="1"><a:solidFill><a:srgbClr val="1C3E6E"/></a:solidFill></a:defRPr></a:pPr><a:r><a:rPr lang="pt-BR" sz="1300" b="1"><a:solidFill><a:srgbClr val="1C3E6E"/></a:solidFill></a:rPr><a:t>${xe(g.titulo)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>`;
+  const rotulos = (pos, fmt) => `<c:dLbls><c:numFmt formatCode="${fmt || '0.0'}" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${txt(900, true, pos === 'ctr' ? 'FFFFFF' : '1D2733')}${pos ? `<c:dLblPos val="${pos}"/>` : ''}<c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls>`;
+  const eixos = (horizontal) => {
+    const escala = g.max10 ? '<c:scaling><c:orientation val="minMax"/><c:max val="10"/><c:min val="0"/></c:scaling>' : '<c:scaling><c:orientation val="minMax"/><c:min val="0"/></c:scaling>';
+    const grade = '<c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="E3E8EF"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>';
+    return `<c:catAx><c:axId val="1001"/><c:scaling><c:orientation val="${horizontal ? 'maxMin' : 'minMax'}"/></c:scaling><c:delete val="0"/><c:axPos val="${horizontal ? 'l' : 'b'}"/><c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="BFC8D4"/></a:solidFill></a:ln></c:spPr>${txt(900)}<c:crossAx val="1002"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>`
+      + `<c:valAx><c:axId val="1002"/>${escala}<c:delete val="0"/><c:axPos val="${horizontal ? 'b' : 'l'}"/>${grade}<c:numFmt formatCode="0" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>${txt(900, false, '8A96A8')}<c:crossAx val="1001"/><c:crosses val="${horizontal ? 'max' : 'autoZero'}"/><c:crossBetween val="between"/>${g.max10 ? '<c:majorUnit val="2"/>' : ''}</c:valAx>`;
+  };
+  let plot;
+  if (g.tipo === 'pizza') {
+    const pts = (g.cores || []).map((h, i) => `<c:dPt><c:idx val="${i}"/><c:bubble3D val="0"/><c:spPr><a:solidFill><a:srgbClr val="${h.replace('#', '')}"/></a:solidFill><a:ln w="19050"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:ln></c:spPr></c:dPt>`).join('');
+    const lbl = `<c:dLbls><c:numFmt formatCode="0%" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${txt(1000, true, 'FFFFFF')}<c:dLblPos val="ctr"/><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="1"/><c:showBubbleSize val="0"/></c:dLbls>`;
+    plot = `<c:pieChart><c:varyColors val="1"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>${xe(g.titulo)}</c:v></c:tx>${pts}${lbl}${cat}${val}</c:ser><c:firstSliceAng val="0"/></c:pieChart>`;
+  } else if (g.tipo === 'linha') {
+    plot = `<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>Média</c:v></c:tx><c:spPr><a:ln w="31750" cap="rnd"><a:solidFill><a:srgbClr val="25528F"/></a:solidFill><a:round/></a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="7"/><c:spPr><a:solidFill><a:srgbClr val="1C3E6E"/></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr></c:marker>${rotulos('t')}${cat}${val}<c:smooth val="0"/></c:ser><c:marker val="1"/><c:axId val="1001"/><c:axId val="1002"/></c:lineChart>` + eixos(false);
+  } else {
+    const h = g.tipo === 'barraH';
+    plot = `<c:barChart><c:barDir val="${h ? 'bar' : 'col'}"/><c:grouping val="clustered"/><c:varyColors val="0"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>${xe(g.serie || 'Média')}</c:v></c:tx>${cor(g.cor || '#1C3E6E')}<c:invertIfNegative val="0"/>${rotulos('outEnd', g.fmt)}${cat}${val}</c:ser><c:gapWidth val="${h ? 60 : 80}"/><c:axId val="1001"/><c:axId val="1002"/></c:barChart>` + eixos(h);
+  }
+  const legenda = g.tipo === 'pizza' ? `<c:legend><c:legendPos val="r"/><c:overlay val="0"/>${txt(900)}</c:legend>` : '';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:lang val="pt-BR"/><c:roundedCorners val="0"/><c:chart>${titulo}<c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>${plot}<c:spPr><a:noFill/></c:spPr></c:plotArea>${legenda}<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart><c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln w="9525"><a:solidFill><a:srgbClr val="D5DDE8"/></a:solidFill></a:ln></c:spPr><c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr><a:latin typeface="Calibri"/></a:defRPr></a:pPr><a:endParaRPr lang="pt-BR"/></a:p></c:txPr></c:chartSpace>`;
+}
+function drawingXml(graficos, ini) {
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">` + graficos.map((g, i) =>
+    `<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>${g.pos[0]}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${g.pos[1]}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>${g.pos[2]}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${g.pos[3]}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${i + 2}" name="Gráfico ${ini + i}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId${i + 1}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>`).join('') + `</xdr:wsDr>`;
 }
 async function xlsx(sheets) {
-  const z = new JSZip();
-  z.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`);
-  z.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
-  z.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${xe(s.nome)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets>${sheets.map((s, i) => s.rows.length > 1 ? `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xe(s.nome)}'!$A$1:$${colL(s.rows[0].length - 1)}$${s.rows.length}</definedName></definedNames>` : '').filter(Boolean)[0] || ''}</workbook>`);
-  z.file('xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
-  z.file('xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1C3E6E"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1"/></cellXfs></styleSheet>`);
-  sheets.forEach((s, i) => z.file(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s.rows, s.larg)));
+  const z = new JSZip(); const CT = [], REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  let nChart = 0, nDraw = 0;
+  sheets.forEach((s, i) => {
+    CT.push(`<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+    z.file(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s));
+    if (s.graficos && s.graficos.length) {
+      nDraw++; const d = nDraw, ini = nChart + 1;
+      z.file(`xl/worksheets/_rels/sheet${i + 1}.xml.rels`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/drawing" Target="../drawings/drawing${d}.xml"/></Relationships>`);
+      z.file(`xl/drawings/drawing${d}.xml`, drawingXml(s.graficos, ini));
+      CT.push(`<Override PartName="/xl/drawings/drawing${d}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`);
+      z.file(`xl/drawings/_rels/drawing${d}.xml.rels`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${s.graficos.map((g, k) => `<Relationship Id="rId${k + 1}" Type="${REL}/chart" Target="../charts/chart${ini + k}.xml"/>`).join('')}</Relationships>`);
+      s.graficos.forEach(g => { nChart++; z.file(`xl/charts/chart${nChart}.xml`, chartXml(g)); CT.push(`<Override PartName="/xl/charts/chart${nChart}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`); });
+    }
+  });
+  z.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${CT.join('')}</Types>`);
+  z.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  const nomes = sheets.map((s, i) => s.tabela && s.rows.length > 1 ? `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xe(s.nome)}'!$A$1:$${colL(s.rows[0].length - 1)}$${s.rows.length}</definedName>` : '').join('');
+  z.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${REL}"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${sheets.map((s, i) => `<sheet name="${xe(s.nome)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets>${nomes ? `<definedNames>${nomes}</definedNames>` : ''}<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`);
+  z.file('xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="${REL}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${REL}/styles" Target="styles.xml"/></Relationships>`);
+  const F = (sz, b, cor, i) => `<font>${b ? '<b/>' : ''}${i ? '<i/>' : ''}<sz val="${sz}"/><color rgb="FF${cor}"/><name val="Calibri"/><family val="2"/></font>`;
+  const fill = c => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const fonts = [F(11, 0, '1D2733'), F(11, 1, 'FFFFFF'), F(18, 1, '1C3E6E'), F(10, 0, '667487', 1), F(10, 1, '667487'), F(22, 1, '1C3E6E'), F(12, 1, '1C3E6E')];
+  const borda = '<border><left style="thin"><color rgb="FFD5DDE8"/></left><right style="thin"><color rgb="FFD5DDE8"/></right><top style="thin"><color rgb="FFD5DDE8"/></top><bottom style="thin"><color rgb="FFD5DDE8"/></bottom><diagonal/></border>';
+  const xf = (num, font, fil, brd, al) => `<xf numFmtId="${num}" fontId="${font}" fillId="${fil}" borderId="${brd}"${num ? ' applyNumberFormat="1"' : ''}${font ? ' applyFont="1"' : ''}${fil ? ' applyFill="1"' : ''}${brd ? ' applyBorder="1"' : ''}${al ? ` applyAlignment="1"><alignment ${al}/></xf>` : '/>'}`;
+  const xfs = [xf(0, 0, 0, 0), xf(0, 1, 2, 1, 'vertical="center"'), xf(164, 0, 0, 0), xf(0, 2, 0, 0), xf(0, 3, 0, 0), xf(0, 4, 3, 1, 'horizontal="center" vertical="center" wrapText="1"'),
+    xf(164, 5, 3, 1, 'horizontal="center" vertical="center"'), xf(1, 5, 3, 1, 'horizontal="center" vertical="center"'), xf(0, 6, 0, 0), xf(1, 0, 0, 0)];
+  z.file('xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.00"/></numFmts><fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill('1C3E6E')}${fill('EEF3F9')}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${borda}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
   return z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
-async function baixarExcel(l) {
+// monta a aba Dashboard: indicadores e tabelas com fórmulas que leem a aba Avaliações, e um gráfico ao lado de cada tabela
+function montaDashboard(l, nMax, C, filtroTxt) {
+  const U = S.cfg.campoUnidade || 'Unidade', AB = 'Avaliações', N = l.length + 1;
+  const R = c => `'${AB}'!$${colL(c)}$2:$${colL(c)}$${N}`;
+  const ms = l.map(a => media(a.itens)).filter(m => m != null), avg = v => v.length ? v.reduce((x, y) => x + y, 0) / v.length : null;
+  const rows = [], merges = [], graficos = [], alt = {};
+  const put = (r, c, v) => { (rows[r] = rows[r] || [])[c] = v; };
+  put(0, 0, { v: 'ADCO – Dashboard de desempenho', s: XS.tit }); alt[0] = 30;
+  put(1, 0, { v: `Gerado em ${new Date().toLocaleString('pt-BR')} · ${l.length} avaliação(ões)${filtroTxt ? ' · filtro: ' + filtroTxt : ''} · as fórmulas leem a aba "Avaliações"`, s: XS.sub });
+  // indicadores (linha 4 rótulo, linha 5 valor), em pares de colunas mescladas
+  const K = [['Avaliações', { f: `COUNTA(${R(C.nome)})`, v: l.length, s: XS.ki }],
+    ['Média geral (0 a 10)', { f: `IFERROR(AVERAGE(${R(C.med)}),"")`, v: avg(ms) ?? '', s: XS.kv }],
+    ['Expertise (8 a 10)', { f: `COUNTIF(${R(C.med)},">=8")`, v: ms.filter(m => m >= 8).length, s: XS.ki }],
+    ['Abaixo de 4', { f: `COUNTIF(${R(C.med)},"<4")`, v: ms.filter(m => m < 4).length, s: XS.ki }]];
+  K.forEach(([t, val], i) => { const c = i * 2; put(3, c, { v: t, s: XS.kl }); put(3, c + 1, { v: '', s: XS.kl }); put(4, c, val); put(4, c + 1, { v: '', s: val.s });
+    merges.push(`${colL(c)}4:${colL(c + 1)}4`, `${colL(c)}5:${colL(c + 1)}5`); });
+  alt[3] = 30; alt[4] = 38;
+  let lin = 7; // primeira linha (índice) dos blocos
+  const bloco = (titulo, cab, itens, grafico) => {
+    put(lin, 0, { v: titulo, s: XS.sec });
+    const h0 = lin + 1; cab.forEach((t, c) => put(h0, c, { v: t, s: XS.cab }));
+    itens.forEach((it, k) => it.forEach((v, c) => put(h0 + 1 + k, c, v)));
+    const l1 = h0 + 2, l2 = h0 + 1 + Math.max(1, itens.length); // linhas do Excel (base 1)
+    const altura = Math.max(itens.length + 3, 17);
+    if (grafico && itens.length) graficos.push(Object.assign({ aba: 'Dashboard', cat: [0, l1, l2], pos: [4, lin, 12, lin + altura - 1] }, grafico(l1, l2)));
+    lin += altura + 1;
+  };
+  const media2 = (ok) => avg(l.filter(ok).map(a => media(a.itens)).filter(m => m != null));
+  const grupos = (key) => [...new Set(l.map(key).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+  const linhaGrupo = (k, col, key) => [k, { f: `COUNTIF(${R(col)},A$$)`, v: l.filter(a => key(a) === k).length, s: XS.int }, { f: `IFERROR(AVERAGEIF(${R(col)},A$$,${R(C.med)}),"")`, v: media2(a => key(a) === k) ?? '', s: XS.num }];
+  const fixa = (itens, h0) => itens.map((it, k) => it.map(c => c && c.f ? Object.assign({}, c, { f: c.f.replace(/A\$\$/g, 'A' + (h0 + 2 + k)) }) : c));
+  // 1) por unidade
+  let ks = grupos(a => a.unidade), h0 = lin + 1;
+  bloco(`Média por ${U.toLowerCase()}`, [U, 'Avaliações', 'Média'], fixa(ks.map(k => linhaGrupo(k, C.uni, a => a.unidade)), h0),
+    (l1, l2) => ({ tipo: 'barra', titulo: `Média por ${U.toLowerCase()}`, val: [2, l1, l2], nomes: ks, valores: ks.map(k => media2(a => a.unidade === k)), max10: true }));
+  // 2) por função
+  const fnome = a => a.funcaoNome || a.funcao;
+  ks = grupos(fnome); h0 = lin + 1; const ksF = ks;
+  bloco('Média por função', ['Função', 'Avaliações', 'Média'], fixa(ks.map(k => linhaGrupo(k, C.fun, fnome)), h0),
+    (l1, l2) => ({ tipo: 'barraH', titulo: 'Média por função', val: [2, l1, l2], nomes: ksF, valores: ksF.map(k => media2(a => fnome(a) === k)), max10: true }));
+  // 3) classificação
+  h0 = lin + 1;
+  const cls = LEG.map(L => [L.t + ' (' + L.f + ')', { f: `COUNTIF(${R(C.cls)},"${L.t}")`, v: l.filter(a => classif(media(a.itens)) === L).length, s: XS.int }]);
+  bloco('Classificação (critérios de análise)', ['Classificação', 'Avaliações'], cls,
+    (l1, l2) => ({ tipo: 'pizza', titulo: 'Classificação', val: [1, l1, l2], nomes: cls.map(c => c[0]), valores: cls.map(c => c[1].v), cores: LEG.map(L => L.c) }));
+  // 4) média por item
+  h0 = lin + 1;
+  const itensM = Array.from({ length: nMax }, (_, i) => { const ns = l.map(a => a.itens && a.itens[i] ? a.itens[i].v : null).filter(v => v != null);
+    return ['Item ' + (i + 1), { f: `IFERROR(AVERAGE(${R(C.item0 + i)}),"")`, v: avg(ns) ?? '', s: XS.num }, { f: `COUNT(${R(C.item0 + i)})`, v: ns.length, s: XS.int }]; });
+  bloco('Média por item (fator de análise)', ['Item', 'Média', 'Notas'], itensM,
+    (l1, l2) => ({ tipo: 'barraH', titulo: 'Média por item', val: [1, l1, l2], nomes: itensM.map(x => x[0]), valores: itensM.map(x => x[1].v), max10: true, cor: '#25528F' }));
+  // 5) evolução mensal
+  ks = grupos(a => (a.data || '').slice(0, 7)); h0 = lin + 1;
+  const mesN = k => k.split('-').reverse().join('/');
+  bloco('Evolução mensal da média', ['Mês', 'Avaliações', 'Média'], ks.map((k, j) => [mesN(k),
+    { f: `COUNTIF(${R(C.mes)},A${h0 + 2 + j})`, v: l.filter(a => (a.data || '').slice(0, 7) === k).length, s: XS.int },
+    { f: `IFERROR(AVERAGEIF(${R(C.mes)},A${h0 + 2 + j},${R(C.med)}),"")`, v: media2(a => (a.data || '').slice(0, 7) === k) ?? '', s: XS.num }]),
+    (l1, l2) => ({ tipo: 'linha', titulo: 'Evolução mensal da média', val: [2, l1, l2], nomes: ks.map(mesN), valores: ks.map(k => media2(a => (a.data || '').slice(0, 7) === k)), max10: true }));
+  // 6) por responsável
+  ks = grupos(a => a.responsavel); h0 = lin + 1; const ksR = ks;
+  bloco('Avaliações por responsável', ['Responsável', 'Avaliações', 'Média'], fixa(ks.map(k => linhaGrupo(k, C.resp, a => a.responsavel)), h0),
+    (l1, l2) => ({ tipo: 'barraH', titulo: 'Avaliações por responsável', val: [1, l1, l2], nomes: ksR, valores: ksR.map(k => l.filter(a => a.responsavel === k).length), serie: 'Avaliações', fmt: '0', cor: '#7CB342' }));
+  for (let i = 0; i < rows.length; i++) rows[i] = rows[i] || [];
+  return { nome: 'Dashboard', rows, merges, graficos, alt, ativa: true, larg: [34, 12, 10, 10, 9, 9, 9, 9, 9, 9, 9, 9, 9] };
+}
+async function baixarExcel(l, filtroTxt) {
   try {
     if (!window.JSZip) throw new Error('biblioteca do Excel não carregou');
     if (!l.length) return toast('Nenhuma avaliação no filtro.');
     const U = S.cfg.campoUnidade || 'Unidade', nMax = Math.max(12, ...l.map(a => (a.itens || []).length));
     const pl = a => PLANO.filter(([k]) => a.plano && a.plano[k] && a.plano[k].on).map(([k, t]) => t + (a.plano[k].tx ? ': ' + a.plano[k].tx : '')).join(' | ');
-    const s1 = [['Data', U, 'Função', 'Formulário', 'Nome', 'Tempo de função', 'Responsável'].concat(Array.from({ length: nMax }, (_, i) => 'Item ' + (i + 1))).concat(['Itens avaliados', 'Média', 'Classificação', 'Plano de ação', 'Laudo complementar', 'Pontos de destaque', 'Itens de melhoria', 'Observações', 'Devolução até'])];
-    l.forEach(a => { const m = media(a.itens), c = classif(m); s1.push([dBR(a.data), a.unidade || '', a.funcaoNome || a.funcao, a.cod || '', a.nome, a.tempo || '', a.responsavel || '']
-      .concat(Array.from({ length: nMax }, (_, i) => a.itens && a.itens[i] && a.itens[i].v != null ? a.itens[i].v : '')).concat([(a.itens || []).filter(i => i.v != null).length, m, c ? c.t : '', pl(a), a.laudo || '', a.destaques || '', a.melhorias || '', a.obs || '', dBR(a.devolucao)])); });
+    const lo = l.slice().sort((x, y) => (x.data || '').localeCompare(y.data || '') || (x.nome || '').localeCompare(y.nome || ''));
+    // colunas da aba Avaliações (usadas pelas fórmulas do Dashboard)
+    const C = { uni: 1, fun: 2, nome: 4, resp: 6, item0: 7 }; C.av = 7 + nMax; C.med = C.av + 1; C.cls = C.med + 1; C.mes = C.cls + 1;
+    const s1 = [['Data', U, 'Função', 'Formulário', 'Nome', 'Tempo de função', 'Responsável'].concat(Array.from({ length: nMax }, (_, i) => 'Item ' + (i + 1)))
+      .concat(['Itens avaliados', 'Média', 'Classificação', 'Mês', 'Plano de ação', 'Laudo complementar', 'Pontos de destaque', 'Itens de melhoria', 'Observações', 'Devolução até'])];
+    lo.forEach(a => { const m = media(a.itens), c = classif(m); s1.push([dBR(a.data), a.unidade || '', a.funcaoNome || a.funcao, a.cod || '', a.nome, a.tempo || '', a.responsavel || '']
+      .concat(Array.from({ length: nMax }, (_, i) => a.itens && a.itens[i] && a.itens[i].v != null ? a.itens[i].v : ''))
+      .concat([(a.itens || []).filter(i => i.v != null).length, m, c ? c.t : '', (a.data || '').slice(0, 7).split('-').reverse().join('/'), pl(a), a.laudo || '', a.destaques || '', a.melhorias || '', a.obs || '', dBR(a.devolucao)])); });
     const s2 = [['Data', U, 'Função', 'Nome', 'Item', 'Fator de análise', 'Nota', 'Orientação dada']];
-    l.forEach(a => (a.itens || []).forEach((it, i) => s2.push([dBR(a.data), a.unidade || '', a.funcaoNome || a.funcao, a.nome, i + 1, it.q, it.v != null ? it.v : '', it.o || ''])));
+    lo.forEach(a => (a.itens || []).forEach((it, i) => s2.push([dBR(a.data), a.unidade || '', a.funcaoNome || a.funcao, a.nome, i + 1, it.q, it.v != null ? it.v : '', it.o || ''])));
     const s3 = [['Agrupamento', 'Nome', 'Avaliações', 'Média'].concat(LEG.map(L => L.t + ' (' + L.f + ')'))];
-    const grp = (tit, key) => { const g = {}; l.forEach(a => { const k = key(a) || '–'; (g[k] = g[k] || []).push(a); });
+    const grp = (tit, key) => { const g = {}; lo.forEach(a => { const k = key(a) || '–'; (g[k] = g[k] || []).push(a); });
       Object.keys(g).sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })).forEach(k => { const ms = g[k].map(a => media(a.itens)).filter(m => m != null);
         s3.push([tit, k, g[k].length, ms.length ? ms.reduce((x, y) => x + y, 0) / ms.length : ''].concat(LEG.map(L => g[k].filter(a => classif(media(a.itens)) === L).length))); }); };
     grp('Geral', () => 'Todas'); grp(U, a => a.unidade); grp('Função', a => a.funcaoNome || a.funcao); grp('Responsável', a => a.responsavel);
-    const blob = await xlsx([{ nome: 'Avaliações', rows: s1, larg: [11, 12, 30, 13, 30, 15, 26].concat(Array(nMax).fill(8)).concat([10, 8, 28, 40, 40, 40, 40, 30, 12]) },
-      { nome: 'Itens', rows: s2, larg: [11, 12, 30, 30, 6, 70, 7, 50] }, { nome: 'Resumo', rows: s3, larg: [14, 32, 12, 8, 14, 14, 14, 14, 14] }]);
+    const blob = await xlsx([montaDashboard(lo, nMax, C, filtroTxt),
+      { nome: 'Avaliações', tabela: true, rows: s1, larg: [11, 12, 30, 13, 30, 15, 26].concat(Array(nMax).fill(8)).concat([10, 8, 28, 9, 40, 40, 40, 40, 30, 12]) },
+      { nome: 'Itens', tabela: true, rows: s2, larg: [11, 12, 30, 30, 6, 70, 7, 50] }, { nome: 'Resumo', tabela: true, rows: s3, larg: [14, 32, 12, 8, 14, 14, 14, 14, 14] }]);
     await dl(blob, 'ADCO_avaliacoes_' + hoje() + '.xlsx');
   } catch (e) { toast('Erro ao gerar Excel: ' + errMsg(e), 9000); console.error(e); }
 }
