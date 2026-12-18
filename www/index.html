@@ -116,7 +116,7 @@ const SB_URL = 'https://irgvbpzfoziufusmohei.supabase.co';
 const SB_KEY = 'sb_publishable_dHftFvXFCBzEhPoTiI5PfA_cCjstH4I';
 const DOM = 'adco.app';       // login: usuario@adco.app (a pessoa digita só "usuario")
 const FN_OBRAS = 'gerenciar-obras';
-const VERSAO = '1.1.0';
+const VERSAO = '1.2.0';
 // -------------------------------------------------------------------------------------
 const LOCAL = !SB_URL || !SB_KEY;   // sem Supabase: modo local (dados só neste aparelho)
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
@@ -476,7 +476,7 @@ function hGroups(l) { const g = {}; l.forEach(a => { const k = a.unidade || 'Sem
   return Object.keys(g).sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })).map(k => ({ k, l: g[k].sort((x, y) => (y.data || '').localeCompare(x.data || '') || (y.criado_em || '').localeCompare(x.criado_em || '')) })); }
 function hRow(a) { const m = media(a.itens), c = classif(m), p = S.fila.some(o => o.a && o.a.id === a.id);
   return `<div class="hr" data-id="${esc(a.id)}"><div class="i"><b>${esc(a.nome || '(sem nome)')}</b><small>${esc(a.funcaoNome || a.funcao)} · ${dBR(a.data)}${a.responsavel ? ' · ' + esc(a.responsavel) : ''}${p ? ' · <span class="badge">pendente</span>' : ''}</small></div>
-  <span class="mn" style="color:${c ? c.c : '#999'}">${fmt(m, 1)}</span></div>`; }
+  <span class="mn" style="color:${c ? c.c : '#999'}">${fmt(m, 1)}</span><button class="btn sec sm" data-pdf="${esc(a.id)}" title="Baixar o PDF desta avaliação">PDF</button></div>`; }
 function rHist() {
   const l = filtrada(), gs = hGroups(l);
   $('#main').innerHTML = `<div class="card"><div class="g2"><div><label>Buscar por nome ou responsável</label><input id="hq" value="${esc(HF.q)}" placeholder="Digite um nome"></div>
@@ -487,7 +487,7 @@ function rHist() {
   <div id="hg">${gs.length ? gs.map(g => { const ms = g.l.map(a => media(a.itens)).filter(m => m != null); const mg = ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : null;
     const dist = LEG.map(L => g.l.filter(a => classif(media(a.itens)) === L).length);
     return `<details class="grp" ${gs.length <= 3 ? 'open' : ''}><summary><b>${esc(g.k)}</b><span class="mut">${g.l.length} aval.</span><span class="pill" style="background:${classif(mg) ? classif(mg).c : '#999'}">média ${fmt(mg, 1)}</span>
-      <span>${dist.map((n, i) => n ? `<span class="pill" style="background:${LEG[i].c}" title="${esc(LEG[i].t)}">${n}</span>` : '').join(' ')}</span></summary>${g.l.map(hRow).join('')}</details>`; }).join('')
+      <span>${dist.map((n, i) => n ? `<span class="pill" style="background:${LEG[i].c}" title="${esc(LEG[i].t)}">${n}</span>` : '').join(' ')}</span></summary><div class="row" style="padding:0 14px 10px"><span class="mut">PDFs de ${esc(g.k)}:</span><button class="btn sm" data-gpdf="${esc(g.k)}">Um PDF com todas</button><button class="btn sec sm" data-gzip="${esc(g.k)}">ZIP (um PDF por avaliação)</button></div>${g.l.map(hRow).join('')}</details>`; }).join('')
     : '<div class="card mut">Nenhuma avaliação encontrada.</div>'}</div>`;
   $('#hq').oninput = e => { HF.q = e.target.value; const p = e.target.selectionStart; rHist(); const i = $('#hq'); i.focus(); i.setSelectionRange(p, p); };
   $('#hf').onchange = e => { HF.fun = e.target.value; rHist(); };
@@ -496,7 +496,11 @@ function rHist() {
   $('#hb').onclick = () => dl(new Blob([JSON.stringify({ app: 'ADCO', versao: VERSAO, gerado: new Date().toISOString(), cfg: S.cfg, avaliacoes: visiveis() }, null, 1)], { type: 'application/json' }), 'ADCO_backup_' + hoje() + '.json');
   if ($('#hr')) $('#hr').onclick = async () => { await enviarFila(); await carregar(); rHist(); toast('Lista atualizada.'); };
   if ($('#hi')) { $('#hi').onclick = () => $('#hif').click(); $('#hif').onchange = importar; }
-  document.querySelectorAll('.hr').forEach(r => r.onclick = () => { const a = S.lista.find(x => x.id === r.dataset.id); if (a) ver(a); });
+  document.querySelectorAll('.hr').forEach(r => r.onclick = e => { const a = S.lista.find(x => x.id === r.dataset.id); if (!a) return;
+    if (e.target.closest('[data-pdf]')) { e.stopPropagation(); baixarPdf(a); return; } ver(a); });
+  const doGrupo = k => (gs.find(g => g.k === k) || { l: [] }).l;
+  document.querySelectorAll('[data-gpdf]').forEach(b => b.onclick = () => baixarPdfGeral(doGrupo(b.dataset.gpdf), b.dataset.gpdf));
+  document.querySelectorAll('[data-gzip]').forEach(b => b.onclick = () => baixarZipPdfs(doGrupo(b.dataset.gzip), b.dataset.gzip));
 }
 async function importar(e) {
   const f = e.target.files[0]; if (!f) return;
@@ -713,7 +717,7 @@ function barra(url, nome, txt) {
   document.body.appendChild(b); b.querySelector('button').onclick = () => b.remove(); clearTimeout(dlT); dlT = setTimeout(() => b.remove(), 120000);
 }
 async function dl(blob, nome) {
-  nome = nome.replace(/[\\/:*?"<>|]+/g, '-');
+  nome = nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[()]/g, '').replace(/[\\/:*?"<>|#&'%]+/g, '-').replace(/\s+/g, '_');
   if (NATIVE) {
     const P = Capacitor.Plugins; const b64 = await new Promise((ok, er) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = er; r.readAsDataURL(blob); });
     const w = await P.Filesystem.writeFile({ path: nome, data: b64, directory: 'CACHE' });
@@ -824,11 +828,27 @@ async function baixarPdf(a) {
   try { if (!a) throw new Error('avaliação não encontrada'); await dl(await montaPdf([a]), nomeArq(a) + '.pdf'); }
   catch (e) { toast('Erro ao gerar PDF: ' + errMsg(e), 9000); console.error(e); }
 }
-async function baixarPdfGeral(l) {
+const nomeOk = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N} ._-]+/gu, '').trim().replace(/\s+/g, '_');
+async function baixarPdfGeral(l, obra) {
   if (!l.length) return toast('Nenhuma avaliação no filtro.');
   if (l.length > 150 && !confirm('São ' + l.length + ' avaliações (2 páginas cada). Pode demorar. Continuar?')) return;
-  try { toast('Gerando PDF com ' + l.length + ' avaliações…', 20000); await dl(await montaPdf(l), 'ADCO_relatorio_' + hoje() + '.pdf'); toast('PDF pronto.'); }
+  try { toast('Gerando PDF com ' + l.length + ' avaliações…', 20000); await dl(await montaPdf(l), 'ADCO_' + (obra ? nomeOk(obra) + '_' : 'relatorio_') + hoje() + '.pdf'); toast('PDF pronto.'); }
   catch (e) { toast('Erro ao gerar PDF: ' + errMsg(e), 9000); }
+}
+// ZIP com um PDF por avaliação (ex.: todas as avaliações de uma obra)
+async function baixarZipPdfs(l, obra) {
+  if (!l.length) return toast('Nenhuma avaliação nessa ' + (S.cfg.campoUnidade || 'unidade').toLowerCase() + '.');
+  try {
+    if (!window.JSZip) throw new Error('biblioteca do ZIP não carregou');
+    const z = new JSZip(), usados = {};
+    for (let i = 0; i < l.length; i++) {
+      toast('Gerando PDFs: ' + (i + 1) + ' de ' + l.length + '…', 20000);
+      let n = nomeOk(nomeArq(l[i])) || 'avaliacao'; if (usados[n]) n += '_' + (++usados[n]); else usados[n] = 1;
+      z.file(n + '.pdf', await montaPdf([l[i]]));
+    }
+    const blob = await z.generateAsync({ type: 'blob', mimeType: 'application/zip' });
+    await dl(blob, 'ADCO_PDFs_' + nomeOk(obra || 'avaliacoes') + '_' + hoje() + '.zip'); toast(l.length + ' PDFs prontos no ZIP.');
+  } catch (e) { toast('Erro ao gerar os PDFs: ' + errMsg(e), 9000); console.error(e); }
 }
 
 // ---------- EXCEL (.xlsx gerado com JSZip, com aba Dashboard e gráficos nativos) ----------
