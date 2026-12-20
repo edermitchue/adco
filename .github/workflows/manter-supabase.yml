@@ -1,0 +1,45 @@
+name: Manter Supabase ativo
+# O plano gratis do Supabase pausa o projeto depois de 7 dias com pouca atividade.
+# Esta tarefa faz uma consulta simples (so leitura) no banco a cada 3 dias, sem mexer em nenhum dado.
+# A chave usada e a publica do app (a mesma que ja esta no www/index.html).
+on:
+  schedule:
+    - cron: '17 11 */3 * *'   # a cada 3 dias, 08:17 de Brasilia
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta simples no banco
+        env:
+          SB_URL: https://irgvbpzfoziufusmohei.supabase.co
+          SB_KEY: sb_publishable_dHftFvXFCBzEhPoTiI5PfA_cCjstH4I
+        run: |
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o resp.txt -w '%{http_code}' "$SB_URL/rest/v1/config?select=chave&limit=1" -H "apikey: $SB_KEY")
+            echo "Tentativa $i: HTTP $code - $(head -c 200 resp.txt)"
+            if [ "$code" = "200" ]; then echo "Supabase ativo."; exit 0; fi
+            sleep 30
+          done
+          echo "::error::O Supabase nao respondeu. Se o projeto estiver pausado, abra o painel e clique em Resume project."
+          exit 1
+      # O GitHub desliga tarefas agendadas de repositorio publico sem nenhum commit em 60 dias.
+      # Se o repositorio ficar 45 dias sem commit, esta etapa grava a data num arquivo para manter a tarefa ligada.
+      - uses: actions/checkout@v4
+      - name: Manter a tarefa ligada no GitHub
+        run: |
+          ultimo=$(git log -1 --format=%ct)
+          agora=$(date +%s)
+          dias=$(( (agora - ultimo) / 86400 ))
+          echo "Ultimo commit ha $dias dias."
+          if [ "$dias" -ge 45 ]; then
+            mkdir -p .github/manter-ativo
+            date -u +"%Y-%m-%dT%H:%M:%SZ" > .github/manter-ativo/ultimo.txt
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git add .github/manter-ativo/ultimo.txt
+            git commit -m "Manter tarefa agendada ativa"
+            git push
+          fi
